@@ -19,7 +19,7 @@ export async function GET(
   if (!exam) return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
 
   const isOwnerStudent = user.role === 'student' && attempt.studentId === user.id;
-  const isOwnerTeacher = user.role === 'teacher' && exam.teacherId === user.id;
+  const isOwnerTeacher = user.role === 'admin' || (user.role === 'teacher' && exam.teacherId === user.id);
 
   if (!isOwnerStudent && !isOwnerTeacher) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });

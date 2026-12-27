@@ -52,6 +52,18 @@ function createSeedData(): StoreData {
   return {
     users: [
       {
+        id: 'usr_admin_owner',
+        loginId: 'NCIT-ADMIN',
+        name: 'Institute Owner (Admin)',
+        email: 'admin@ncit.edu.np',
+        role: 'admin',
+        department: 'Administration',
+        franchiseName: 'NCIT Main Center',
+        mustChangePassword: false,
+        passwordHash: hashSeedPassword('admin123'),
+        createdAt: now,
+      },
+      {
         id: teacherId,
         loginId: 'NCIT-T001',
         name: 'Prof. Aarav Sharma',
@@ -423,6 +435,14 @@ async function ensureDbInitialized(): Promise<void> {
       await sql`UPDATE ncit_users SET login_id = UPPER(COALESCE(NULLIF(student_id, ''), id)) WHERE login_id IS NULL OR login_id = ''`;
       await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_ncit_users_login_id ON ncit_users (login_id)`;
 
+      // Ensure Owner / Admin account exists (idempotent)
+      const adminHash = hashSeedPassword('admin123');
+      await sql`
+        INSERT INTO ncit_users (id, login_id, email, name, role, student_id, department, franchise_name, must_change_password, password_hash, created_at)
+        VALUES ('usr_admin_owner', 'NCIT-ADMIN', 'admin@ncit.edu.np', 'Institute Owner (Admin)', 'admin', NULL, 'Administration', 'NCIT Main Center', FALSE, ${adminHash}, NOW())
+        ON CONFLICT (id) DO NOTHING
+      `;
+
       await sql`
         CREATE TABLE IF NOT EXISTS ncit_exams (
           id TEXT PRIMARY KEY,
@@ -519,7 +539,12 @@ async function readFromDb(): Promise<StoreData> {
     loginId: String(r.login_id || r.student_id || r.id).toUpperCase(),
     email: r.email ? String(r.email) : undefined,
     name: String(r.name),
-    role: r.role === 'teacher' ? 'teacher' : 'student',
+    role:
+      r.role === 'admin'
+        ? 'admin'
+        : r.role === 'teacher'
+        ? 'teacher'
+        : 'student',
     studentId: r.student_id ? String(r.student_id) : undefined,
     department: r.department ? String(r.department) : undefined,
     mobile: r.mobile ? String(r.mobile) : undefined,

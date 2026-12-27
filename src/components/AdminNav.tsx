@@ -1,14 +1,31 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Users, ClipboardCheck, Zap } from 'lucide-react';
+import { BookOpen, Users, ClipboardCheck, Zap, UserCog } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageProvider';
+import type { Role } from '@/lib/types';
 
 export function AdminNav() {
   const pathname = usePathname();
   const { t } = useLanguage();
+  const [role, setRole] = useState<Role | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.user?.role) {
+          setRole(data.user.role as Role);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const tabs = [
     {
@@ -24,6 +41,16 @@ export function AdminNav() {
       icon: Users,
       match: (p: string) => p.startsWith('/admin/students'),
     },
+    ...(role === 'admin'
+      ? [
+          {
+            href: '/admin/teachers',
+            label: t('navTeachers'),
+            icon: UserCog,
+            match: (p: string) => p.startsWith('/admin/teachers'),
+          },
+        ]
+      : []),
     {
       href: '/admin/approvals',
       label: t('navApprovalsMarks'),

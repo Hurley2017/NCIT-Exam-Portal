@@ -449,7 +449,12 @@ export function mapSafeUser(r: Record<string, unknown>): SafeUser {
     loginId: String(r.login_id || r.student_id || r.id).toUpperCase(),
     name: String(r.name),
     email: r.email ? String(r.email) : undefined,
-    role: r.role === 'teacher' ? 'teacher' : 'student',
+    role:
+      r.role === 'admin'
+        ? 'admin'
+        : r.role === 'teacher'
+        ? 'teacher'
+        : 'student',
     studentId: r.student_id ? String(r.student_id) : undefined,
     department: r.department ? String(r.department) : undefined,
     mobile: r.mobile ? String(r.mobile) : undefined,

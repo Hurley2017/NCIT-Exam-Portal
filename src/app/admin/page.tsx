@@ -42,10 +42,23 @@ export default function AdminCoursesPage() {
   async function loadCourses() {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/courses');
-      if (res.status === 401 || res.status === 403) {
+      const [profRes, res] = await Promise.all([
+        fetch('/api/profile'),
+        fetch('/api/admin/courses'),
+      ]);
+      if (res.status === 401 || res.status === 403 || profRes.status === 401) {
         window.location.href = '/login?role=teacher';
         return;
+      }
+      if (profRes.ok) {
+        const profData = await profRes.json();
+        if (
+          (profData.user?.role === 'teacher' || profData.user?.role === 'student') &&
+          profData.user?.mustChangePassword
+        ) {
+          window.location.href = '/profile?force=1';
+          return;
+        }
       }
       const data = await res.json();
       setCourses(data.courses || []);

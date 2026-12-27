@@ -10,11 +10,11 @@ export default async function EditExamPage({
 }) {
   const user = await getSessionUser();
   if (!user) redirect('/login?role=teacher');
-  if (user.role !== 'teacher') redirect('/student');
+  if (user.role !== 'teacher' && user.role !== 'admin') redirect('/student');
 
   const { id } = await params;
   const store = await getStore();
-  const exam = store.exams.find((e) => e.id === id && e.teacherId === user.id);
+  const exam = store.exams.find((e) => e.id === id && (user.role === 'admin' || e.teacherId === user.id));
   if (!exam) notFound();
 
   return <ExamBuilder mode="edit" initialExam={exam} />;

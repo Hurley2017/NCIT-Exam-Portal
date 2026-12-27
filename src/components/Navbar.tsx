@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { LogOut, GraduationCap, BookOpen, LayoutDashboard } from 'lucide-react';
+import { LogOut, GraduationCap, BookOpen, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import type { SafeUser } from '@/lib/types';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -35,11 +35,8 @@ export function Navbar({ user }: NavbarProps) {
     }
   }
 
-  const homeHref = user
-    ? user.role === 'teacher'
-      ? '/admin'
-      : '/student'
-    : '/';
+  const isStaff = user ? user.role === 'teacher' || user.role === 'admin' : false;
+  const homeHref = user ? (isStaff ? '/admin' : '/student') : '/';
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -70,7 +67,7 @@ export function Navbar({ user }: NavbarProps) {
           {user ? (
             <>
               <Link
-                href={user.role === 'teacher' ? '/admin' : '/student'}
+                href={isStaff ? '/admin' : '/student'}
                 className="hidden lg:inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap"
               >
                 <LayoutDashboard className="h-4 w-4 text-ncit-blue" />
@@ -82,7 +79,9 @@ export function Navbar({ user }: NavbarProps) {
                 className="hidden xs:flex sm:flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 sm:px-2.5 py-1 hover:border-ncit-blue/40 transition-colors"
                 title="View profile & change password"
               >
-                {user.role === 'teacher' ? (
+                {user.role === 'admin' ? (
+                  <ShieldCheck className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                ) : user.role === 'teacher' ? (
                   <BookOpen className="h-3.5 w-3.5 text-ncit-navy shrink-0" />
                 ) : (
                   <GraduationCap className="h-3.5 w-3.5 text-ncit-blue shrink-0" />
@@ -90,8 +89,18 @@ export function Navbar({ user }: NavbarProps) {
                 <span className="hidden sm:inline text-xs font-semibold text-slate-800 max-w-[110px] truncate">
                   {user.role === 'student' ? user.studentId || user.loginId : user.name}
                 </span>
-                <span className="rounded-full bg-ncit-blue/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ncit-blue whitespace-nowrap">
-                  {user.role === 'teacher' ? t('teacher') : t('student')}
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap ${
+                    user.role === 'admin'
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-ncit-blue/10 text-ncit-blue'
+                  }`}
+                >
+                  {user.role === 'admin'
+                    ? t('admin')
+                    : user.role === 'teacher'
+                    ? t('teacher')
+                    : t('student')}
                 </span>
               </Link>
 
@@ -110,15 +119,9 @@ export function Navbar({ user }: NavbarProps) {
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                className="rounded-lg bg-ncit-blue px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-ncit-blue-dark transition-colors whitespace-nowrap"
               >
                 {t('signIn')}
-              </Link>
-              <Link
-                href="/register"
-                className="hidden sm:inline-flex rounded-lg bg-ncit-blue px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-ncit-blue-dark transition-colors whitespace-nowrap"
-              >
-                {t('register')}
               </Link>
             </>
           )}

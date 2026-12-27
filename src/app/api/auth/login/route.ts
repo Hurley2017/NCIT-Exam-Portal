@@ -7,6 +7,7 @@ import {
   isValidStudentId,
   isValidTeacherLoginId,
 } from '@/lib/security';
+import type { Role } from '@/lib/types';
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,8 +21,15 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const roleHint = body.role === 'teacher' ? 'teacher' : body.role === 'student' ? 'student' : undefined;
-    // Accept `identifier`, `studentId`, `loginId`, or `email` for backward compatibility
+    const roleHint: Role | undefined =
+      body.role === 'admin'
+        ? 'admin'
+        : body.role === 'teacher'
+        ? 'teacher'
+        : body.role === 'student'
+        ? 'student'
+        : undefined;
+
     const rawIdentifier = String(
       body.identifier ?? body.loginId ?? body.studentId ?? body.email ?? ''
     ).trim();
@@ -33,7 +41,7 @@ export async function POST(req: NextRequest) {
           error:
             roleHint === 'student'
               ? 'Please enter your Student ID and password.'
-              : 'Please enter your ID/email and password.',
+              : 'Please enter your Login ID/email and password.',
         },
         { status: 400 }
       );
@@ -53,9 +61,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (roleHint === 'teacher' && !isValidTeacherLoginId(rawIdentifier)) {
+    if ((roleHint === 'teacher' || roleHint === 'admin') && !isValidTeacherLoginId(rawIdentifier)) {
       return NextResponse.json(
-        { error: 'Please enter a valid Teacher ID or email address.' },
+        { error: 'Please enter a valid Login ID or email address.' },
         { status: 400 }
       );
     }

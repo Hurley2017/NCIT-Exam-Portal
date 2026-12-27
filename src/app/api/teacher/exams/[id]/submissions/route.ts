@@ -8,11 +8,11 @@ export async function GET(
 ) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'teacher') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (user.role !== 'teacher' && user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const { id } = await context.params;
   const store = await getStore();
-  const exam = store.exams.find((e) => e.id === id && e.teacherId === user.id);
+  const exam = store.exams.find((e) => e.id === id && (user.role === 'admin' || e.teacherId === user.id));
   if (!exam) return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
 
   const attempts = store.attempts

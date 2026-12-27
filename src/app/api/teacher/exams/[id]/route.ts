@@ -69,11 +69,11 @@ export async function GET(
 ) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'teacher') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (user.role !== 'teacher' && user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const { id } = await context.params;
   const store = await getStore();
-  const exam = store.exams.find((e) => e.id === id && e.teacherId === user.id);
+  const exam = store.exams.find((e) => e.id === id && (user.role === 'admin' || e.teacherId === user.id));
   if (!exam) return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
 
   return NextResponse.json({ exam });
@@ -85,14 +85,14 @@ export async function PUT(
 ) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'teacher') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (user.role !== 'teacher' && user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const { id } = await context.params;
   try {
     const body = await req.json();
 
     const updated = await updateStore((store) => {
-      const idx = store.exams.findIndex((e) => e.id === id && e.teacherId === user.id);
+      const idx = store.exams.findIndex((e) => e.id === id && (user.role === 'admin' || e.teacherId === user.id));
       if (idx === -1) return null;
 
       const existing = store.exams[idx];
@@ -169,11 +169,11 @@ export async function DELETE(
 ) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'teacher') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (user.role !== 'teacher' && user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const { id } = await context.params;
   const deleted = await updateStore((store) => {
-    const idx = store.exams.findIndex((e) => e.id === id && e.teacherId === user.id);
+    const idx = store.exams.findIndex((e) => e.id === id && (user.role === 'admin' || e.teacherId === user.id));
     if (idx === -1) return false;
     store.exams.splice(idx, 1);
     store.attempts = store.attempts.filter((a) => a.examId !== id);

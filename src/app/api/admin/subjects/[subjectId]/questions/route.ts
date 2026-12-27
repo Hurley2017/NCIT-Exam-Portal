@@ -9,7 +9,7 @@ export async function POST(
 ) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'teacher') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (user.role !== 'teacher' && user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const { subjectId } = await context.params;
   await ensureEmsSchema();

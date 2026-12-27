@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, Suspense } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { GraduationCap, BookOpen, AlertCircle, Loader2 } from 'lucide-react';
+import { GraduationCap, BookOpen, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
 import type { Role } from '@/lib/types';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useLanguage } from '@/components/LanguageProvider';
@@ -12,8 +11,9 @@ function LoginForm() {
   const router = useRouter();
   const { t } = useLanguage();
   const searchParams = useSearchParams();
+  const roleParam = searchParams.get('role');
   const initialRole: Role =
-    searchParams.get('role') === 'teacher' ? 'teacher' : 'student';
+    roleParam === 'admin' ? 'admin' : roleParam === 'teacher' ? 'teacher' : 'student';
   const nextUrl = searchParams.get('next');
 
   const [role, setRole] = useState<Role>(initialRole);
@@ -40,14 +40,17 @@ function LoginForm() {
         return;
       }
 
-      const destination =
-        data.user.role === 'student' && data.user.mustChangePassword
-          ? '/profile?force=1'
-          : nextUrl && nextUrl.startsWith('/')
-          ? nextUrl
-          : data.user.role === 'teacher'
-          ? '/admin'
-          : '/student';
+      const mustChange =
+        (data.user.role === 'student' || data.user.role === 'teacher') &&
+        Boolean(data.user.mustChangePassword);
+
+      const destination = mustChange
+        ? '/profile?force=1'
+        : nextUrl && nextUrl.startsWith('/')
+        ? nextUrl
+        : data.user.role === 'admin' || data.user.role === 'teacher'
+        ? '/admin'
+        : '/student';
       router.push(destination);
       router.refresh();
     } catch {
@@ -75,7 +78,7 @@ function LoginForm() {
         </div>
 
         {/* Role Tabs */}
-        <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="mt-6 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => {
@@ -83,14 +86,14 @@ function LoginForm() {
               setIdentifier('');
               setError('');
             }}
-            className={`flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs sm:text-sm font-semibold transition-all ${
               role === 'student'
                 ? 'bg-white text-ncit-blue shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <GraduationCap className="h-4 w-4" />
-            {t('student')}
+            <GraduationCap className="h-4 w-4 shrink-0" />
+            <span>{t('student')}</span>
           </button>
           <button
             type="button"
@@ -99,14 +102,30 @@ function LoginForm() {
               setIdentifier('');
               setError('');
             }}
-            className={`flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs sm:text-sm font-semibold transition-all ${
               role === 'teacher'
                 ? 'bg-white text-ncit-navy shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <BookOpen className="h-4 w-4" />
-            {t('teacher')}
+            <BookOpen className="h-4 w-4 shrink-0" />
+            <span>{t('teacher')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRole('admin');
+              setIdentifier('');
+              setError('');
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs sm:text-sm font-semibold transition-all ${
+              role === 'admin'
+                ? 'bg-white text-amber-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            <span>{t('admin')}</span>
           </button>
         </div>
 
@@ -123,7 +142,11 @@ function LoginForm() {
               htmlFor="identifier"
               className="block text-sm font-medium text-slate-700"
             >
-              {role === 'student' ? t('studentIdLabel') : t('teacherIdLabel')}
+              {role === 'student'
+                ? t('studentIdLabel')
+                : role === 'admin'
+                ? t('adminIdLabel')
+                : t('teacherIdLabel')}
             </label>
             <input
               id="identifier"
@@ -141,6 +164,8 @@ function LoginForm() {
               placeholder={
                 role === 'student'
                   ? t('studentIdPlaceholder')
+                  : role === 'admin'
+                  ? t('adminIdPlaceholder')
                   : t('teacherIdPlaceholder')
               }
               className={`mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-ncit-blue focus:outline-none focus:ring-2 focus:ring-ncit-blue/20 ${
@@ -171,21 +196,25 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-ncit-blue py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-ncit-blue-dark transition-colors disabled:opacity-60"
+            className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white shadow-sm transition-colors disabled:opacity-60 ${
+              role === 'admin'
+                ? 'bg-amber-600 hover:bg-amber-700'
+                : role === 'teacher'
+                ? 'bg-ncit-navy hover:bg-slate-800'
+                : 'bg-ncit-blue hover:bg-ncit-blue-dark'
+            }`}
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {role === 'teacher' ? t('signInAsTeacher') : t('signInAsStudent')}
+            {role === 'admin'
+              ? t('signInAsAdmin')
+              : role === 'teacher'
+              ? t('signInAsTeacher')
+              : t('signInAsStudent')}
           </button>
         </form>
 
-        <p className="mt-5 text-center text-sm text-slate-600">
-          {t('noAccount')}{' '}
-          <Link
-            href={`/register?role=${role}`}
-            className="font-semibold text-ncit-blue hover:underline"
-          >
-            {t('register')}
-          </Link>
+        <p className="mt-5 text-center text-xs text-slate-500">
+          {t('accountsManagedByAdmin')}
         </p>
       </div>
     </div>

@@ -68,13 +68,13 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (user.role !== 'teacher') {
+  if (user.role !== 'teacher' && user.role !== 'admin') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   const store = await getStore();
   const exams = store.exams
-    .filter((e) => e.teacherId === user.id)
+    .filter((e) => (user.role === 'admin' || e.teacherId === user.id))
     .map((e) => {
       const attempts = store.attempts.filter((a) => a.examId === e.id);
       const totals = computeExamTotals(e.questions);
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (user.role !== 'teacher') {
+  if (user.role !== 'teacher' && user.role !== 'admin') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 

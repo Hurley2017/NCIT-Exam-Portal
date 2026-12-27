@@ -87,7 +87,9 @@ function ProfileContent() {
       notify('Password updated successfully!', 'success');
 
       if (forced && user) {
-        router.push(user.role === 'teacher' ? '/admin' : '/student');
+        router.push(
+          user.role === 'teacher' || user.role === 'admin' ? '/admin' : '/student'
+        );
         router.refresh();
       }
     } finally {
@@ -112,7 +114,11 @@ function ProfileContent() {
       <div className="flex items-center gap-3">
         {!user.mustChangePassword && (
           <Link
-            href={user.role === 'teacher' ? '/admin' : '/student'}
+            href={
+              user.role === 'teacher' || user.role === 'admin'
+                ? '/admin'
+                : '/student'
+            }
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -157,7 +163,11 @@ function ProfileContent() {
             <div className="flex justify-between gap-2">
               <dt className="text-slate-500">{t('roleLabel')}</dt>
               <dd className="font-semibold capitalize text-slate-900">
-                {user.role === 'teacher' ? 'Admin / Faculty' : 'Student'}
+                {user.role === 'admin'
+                  ? 'Admin (Owner)'
+                  : user.role === 'teacher'
+                  ? 'Teacher / Faculty'
+                  : 'Student'}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
@@ -228,7 +238,12 @@ function ProfileContent() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              Current Password {mustChange ? '(your mobile number)' : ''}
+              Current Password{' '}
+              {mustChange
+                ? user.role === 'teacher'
+                  ? '(your temporary password)'
+                  : '(your mobile number or temporary password)'
+                : ''}
             </label>
             <input
               type="password"

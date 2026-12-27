@@ -14,9 +14,11 @@ export const translations = {
     dashboard: 'Dashboard',
     student: 'Student',
     teacher: 'Teacher',
+    admin: 'Admin',
     logout: 'Logout',
     signIn: 'Sign In',
     register: 'Register',
+    navTeachers: 'Teachers',
 
     // Landing Page
     heroTitlePrefix: 'Central Online',
@@ -58,10 +60,19 @@ export const translations = {
     studentIdPlaceholder: 'e.g. NCIT100001',
     teacherIdLabel: 'Teacher ID or Email',
     teacherIdPlaceholder: 'e.g. NCIT-T001 or name@ncit.edu.np',
+    adminIdLabel: 'Admin Login ID or Email',
+    adminIdPlaceholder: 'Enter admin ID or email',
     passwordLabel: 'Password',
     passwordPlaceholder: 'Enter your password',
     signInAsStudent: 'Sign in as Student',
     signInAsTeacher: 'Sign in as Teacher',
+    signInAsAdmin: 'Sign in as Admin',
+    accountsManagedByAdmin:
+      'Accounts are created and managed by the institute administrator.',
+    registrationDisabledTitle: 'Public Registration Disabled',
+    registrationDisabledDesc:
+      'Student and teacher accounts are issued and managed directly by the institute administrator. Please sign in using the credentials provided to you.',
+    backToSignIn: 'Go to Sign In',
     noAccount: "Don't have an account?",
     haveAccount: 'Already have an account?',
     createAccountTitle: 'Create an Account',
@@ -331,9 +342,11 @@ export const translations = {
     dashboard: 'ড্যাশবোর্ড',
     student: 'শিক্ষার্থী',
     teacher: 'শিক্ষক',
+    admin: 'অ্যাডমিন',
     logout: 'লগআউট',
     signIn: 'সাইন ইন',
     register: 'নিবন্ধন',
+    navTeachers: 'শিক্ষকবৃন্দ',
 
     // Landing Page
     heroTitlePrefix: 'কেন্দ্রীয় অনলাইন',
@@ -375,10 +388,19 @@ export const translations = {
     studentIdPlaceholder: 'যেমন: NCIT100001',
     teacherIdLabel: 'টিচার আইডি বা ইমেইল',
     teacherIdPlaceholder: 'যেমন: NCIT-T001 অথবা name@ncit.edu.np',
+    adminIdLabel: 'অ্যাডমিন লগইন আইডি বা ইমেইল',
+    adminIdPlaceholder: 'অ্যাডমিন আইডি বা ইমেইল লিখুন',
     passwordLabel: 'পাসওয়ার্ড',
     passwordPlaceholder: 'আপনার পাসওয়ার্ড লিখুন',
     signInAsStudent: 'শিক্ষার্থী হিসেবে সাইন ইন',
     signInAsTeacher: 'শিক্ষক হিসেবে সাইন ইন',
+    signInAsAdmin: 'অ্যাডমিন হিসেবে সাইন ইন',
+    accountsManagedByAdmin:
+      'সকল অ্যাকাউন্ট ইনস্টিটিউট অ্যাডমিনিস্ট্রেটর দ্বারা পরিচালিত হয়।',
+    registrationDisabledTitle: 'পাবলিক নিবন্ধন বন্ধ রয়েছে',
+    registrationDisabledDesc:
+      'শিক্ষার্থী এবং শিক্ষক অ্যাকাউন্ট সরাসরি ইনস্টিটিউট অ্যাডমিনিস্ট্রেটর তৈরি ও পরিচালনা করেন। অনুগ্রহ করে প্রদত্ত আইডি ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।',
+    backToSignIn: 'সাইন ইন পেজে যান',
     noAccount: 'অ্যাকাউন্ট নেই?',
     haveAccount: 'ইতিমধ্যে অ্যাকাউন্ট আছে?',
     createAccountTitle: 'নতুন অ্যাকাউন্ট তৈরি করুন',
