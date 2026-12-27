@@ -289,7 +289,7 @@ function createSeedData(): StoreData {
 
 async function upsertUser(sql: NeonQueryFunction<false, false>, u: User) {
   await sql`
-    INSERT INTO ncit_users (id, login_id, email, name, role, student_id, department, password_hash, created_at)
+    INSERT INTO ncit_users (id, login_id, email, name, role, student_id, department, mobile, address, franchise_name, must_change_password, password_hash, created_at)
     VALUES (
       ${u.id},
       ${u.loginId.toUpperCase()},
@@ -298,6 +298,10 @@ async function upsertUser(sql: NeonQueryFunction<false, false>, u: User) {
       ${u.role},
       ${u.studentId ? u.studentId.toUpperCase() : null},
       ${u.department ?? null},
+      ${u.mobile ?? null},
+      ${u.address ?? null},
+      ${u.franchiseName ?? null},
+      ${Boolean(u.mustChangePassword)},
       ${u.passwordHash},
       ${u.createdAt}
     )
@@ -308,6 +312,10 @@ async function upsertUser(sql: NeonQueryFunction<false, false>, u: User) {
       role = EXCLUDED.role,
       student_id = EXCLUDED.student_id,
       department = EXCLUDED.department,
+      mobile = EXCLUDED.mobile,
+      address = EXCLUDED.address,
+      franchise_name = EXCLUDED.franchise_name,
+      must_change_password = EXCLUDED.must_change_password,
       password_hash = EXCLUDED.password_hash
   `;
 }
@@ -402,6 +410,10 @@ async function ensureDbInitialized(): Promise<void> {
 
       // Idempotent migrations for existing tables created before Student ID auth
       await sql`ALTER TABLE ncit_users ADD COLUMN IF NOT EXISTS login_id TEXT`;
+      await sql`ALTER TABLE ncit_users ADD COLUMN IF NOT EXISTS mobile TEXT`;
+      await sql`ALTER TABLE ncit_users ADD COLUMN IF NOT EXISTS address TEXT`;
+      await sql`ALTER TABLE ncit_users ADD COLUMN IF NOT EXISTS franchise_name TEXT`;
+      await sql`ALTER TABLE ncit_users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE`;
       await sql`ALTER TABLE ncit_users ALTER COLUMN email DROP NOT NULL`;
 
       // Backfill legacy seeded accounts into NCITXXXXXX format
@@ -510,6 +522,10 @@ async function readFromDb(): Promise<StoreData> {
     role: r.role === 'teacher' ? 'teacher' : 'student',
     studentId: r.student_id ? String(r.student_id) : undefined,
     department: r.department ? String(r.department) : undefined,
+    mobile: r.mobile ? String(r.mobile) : undefined,
+    address: r.address ? String(r.address) : undefined,
+    franchiseName: r.franchise_name ? String(r.franchise_name) : undefined,
+    mustChangePassword: Boolean(r.must_change_password),
     passwordHash: String(r.password_hash),
     createdAt: toIso(r.created_at),
   }));

@@ -41,10 +41,12 @@ function LoginForm() {
       }
 
       const destination =
-        nextUrl && nextUrl.startsWith('/')
+        data.user.role === 'student' && data.user.mustChangePassword
+          ? '/profile?force=1'
+          : nextUrl && nextUrl.startsWith('/')
           ? nextUrl
           : data.user.role === 'teacher'
-          ? '/teacher'
+          ? '/admin'
           : '/student';
       router.push(destination);
       router.refresh();

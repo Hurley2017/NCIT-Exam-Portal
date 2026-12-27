@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/schedules/cleanup/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "practical-file-retention-cleanup": {
+      "schedule": "0 2 * * *",
+      "timezone": "UTC",
+      "function": "api/schedules/cleanup"
+    }
+  }
+}

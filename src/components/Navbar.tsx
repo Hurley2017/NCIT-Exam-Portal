@@ -37,7 +37,7 @@ export function Navbar({ user }: NavbarProps) {
 
   const homeHref = user
     ? user.role === 'teacher'
-      ? '/teacher'
+      ? '/admin'
       : '/student'
     : '/';
 
@@ -70,14 +70,18 @@ export function Navbar({ user }: NavbarProps) {
           {user ? (
             <>
               <Link
-                href={user.role === 'teacher' ? '/teacher' : '/student'}
+                href={user.role === 'teacher' ? '/admin' : '/student'}
                 className="hidden lg:inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap"
               >
                 <LayoutDashboard className="h-4 w-4 text-ncit-blue" />
                 {t('dashboard')}
               </Link>
 
-              <div className="hidden xs:flex sm:flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 sm:px-2.5 py-1">
+              <Link
+                href="/profile"
+                className="hidden xs:flex sm:flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 sm:px-2.5 py-1 hover:border-ncit-blue/40 transition-colors"
+                title="View profile & change password"
+              >
                 {user.role === 'teacher' ? (
                   <BookOpen className="h-3.5 w-3.5 text-ncit-navy shrink-0" />
                 ) : (
@@ -89,7 +93,7 @@ export function Navbar({ user }: NavbarProps) {
                 <span className="rounded-full bg-ncit-blue/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ncit-blue whitespace-nowrap">
                   {user.role === 'teacher' ? t('teacher') : t('student')}
                 </span>
-              </div>
+              </Link>
 
               <button
                 onClick={handleLogout}

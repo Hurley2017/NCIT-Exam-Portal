@@ -2,12 +2,16 @@ export type Role = 'teacher' | 'student';
 
 export interface User {
   id: string;
-  loginId: string; // e.g., NCIT100001 for students, NCIT-T001 for teachers
+  loginId: string; // Enrollment # for students (e.g. NCIT100001), Staff ID for admin/teacher (e.g. NCIT-T001)
   name: string;
   email?: string;
   role: Role;
-  studentId?: string; // normalized NCITXXXXXX for students
+  studentId?: string;
   department?: string;
+  mobile?: string;
+  address?: string;
+  franchiseName?: string;
+  mustChangePassword?: boolean;
   passwordHash: string;
   createdAt: string;
 }
@@ -20,6 +24,10 @@ export interface SafeUser {
   role: Role;
   studentId?: string;
   department?: string;
+  mobile?: string;
+  address?: string;
+  franchiseName?: string;
+  mustChangePassword?: boolean;
   createdAt: string;
 }
 
