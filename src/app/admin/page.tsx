@@ -17,10 +17,12 @@ import {
 import { AdminNav } from '@/components/AdminNav';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { useToast } from '@/components/ToastProvider';
+import { useLanguage } from '@/components/LanguageProvider';
 import type { Course } from '@/lib/ems-types';
 
 export default function AdminCoursesPage() {
   const { notify } = useToast();
+  const { t } = useLanguage();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -34,6 +36,7 @@ export default function AdminCoursesPage() {
   const [examDate, setExamDate] = useState('');
   const [startTime, setStartTime] = useState('10:00');
   const [durationMinutes, setDurationMinutes] = useState(60);
+  const [enforceSchedule, setEnforceSchedule] = useState(true);
   const [isActive, setIsActive] = useState(true);
 
   async function loadCourses() {
@@ -63,6 +66,7 @@ export default function AdminCoursesPage() {
     setExamDate(new Date().toISOString().slice(0, 10));
     setStartTime('10:00');
     setDurationMinutes(60);
+    setEnforceSchedule(true);
     setIsActive(true);
     setShowForm(true);
   }
@@ -75,6 +79,7 @@ export default function AdminCoursesPage() {
     setExamDate(c.examDate || '');
     setStartTime(c.startTime || '10:00');
     setDurationMinutes(c.durationMinutes || 60);
+    setEnforceSchedule(c.enforceSchedule !== false);
     setIsActive(c.isActive);
     setShowForm(true);
   }
@@ -97,6 +102,7 @@ export default function AdminCoursesPage() {
           examDate: examDate || null,
           startTime: startTime || null,
           durationMinutes: Number(durationMinutes),
+          enforceSchedule,
           isActive,
         }),
       });
@@ -132,10 +138,10 @@ export default function AdminCoursesPage() {
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-ncit-navy">
-            Admin / Franchise Panel
+            {t('adminPanelTitle')}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Manage courses, subjects, schedules, question banks, students, and exam approvals.
+            {t('adminPanelSub')}
           </p>
         </div>
         <button
@@ -144,7 +150,7 @@ export default function AdminCoursesPage() {
           className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-ncit-blue px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-ncit-blue-dark"
         >
           <Plus className="h-4 w-4" />
-          Add Course
+          {t('addCourse')}
         </button>
       </div>
 
@@ -251,15 +257,26 @@ export default function AdminCoursesPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-emerald-600"
-              />
-              Course Active (visible to enrolled students)
-            </label>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-5">
+              <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={enforceSchedule}
+                  onChange={(e) => setEnforceSchedule(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-ncit-blue"
+                />
+                {t('enforceScheduleLabel')}
+              </label>
+              <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isActive}
+                  onChange={(e) => setIsActive(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                />
+                {t('courseActiveLabel')}
+              </label>
+            </div>
 
             <div className="flex gap-2">
               <button
@@ -267,7 +284,7 @@ export default function AdminCoursesPage() {
                 onClick={() => setShowForm(false)}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
               >
-                Cancel
+                {t('cancel')}
               </button>
               <button
                 type="submit"
@@ -275,7 +292,7 @@ export default function AdminCoursesPage() {
                 className="inline-flex items-center gap-2 rounded-xl bg-ncit-blue px-5 py-2 text-sm font-semibold text-white hover:bg-ncit-blue-dark disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                {editing ? 'Save Course' : 'Create Course'}
+                {editing ? t('saveCourse') : t('createNewCourse')}
               </button>
             </div>
           </div>
@@ -307,15 +324,28 @@ export default function AdminCoursesPage() {
                   <span className="rounded-md bg-ncit-blue/10 px-2 py-0.5 font-mono text-xs font-bold text-ncit-blue">
                     {c.code}
                   </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                      c.isActive
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-slate-200 text-slate-600'
-                    }`}
-                  >
-                    {c.isActive ? 'Active' : 'Inactive'}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        c.enforceSchedule !== false
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {c.enforceSchedule !== false
+                        ? t('scheduleStrictBadge')
+                        : t('scheduleFlexibleBadge')}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        c.isActive
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {c.isActive ? t('active') : t('inactive')}
+                    </span>
+                  </div>
                 </div>
 
                 <h2 className="text-lg font-bold text-ncit-navy">{c.name}</h2>
@@ -350,7 +380,7 @@ export default function AdminCoursesPage() {
                   href={`/admin/courses/${c.id}`}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-ncit-navy px-3.5 py-2 text-xs font-semibold text-white hover:bg-ncit-navy/90"
                 >
-                  Manage Subjects
+                  {t('manageSubjects')}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <div className="flex items-center gap-1">
@@ -360,7 +390,7 @@ export default function AdminCoursesPage() {
                     className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
-                    Edit
+                    {t('edit')}
                   </button>
                   <button
                     type="button"

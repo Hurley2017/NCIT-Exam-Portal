@@ -183,6 +183,9 @@ export async function ensureEmsSchema(): Promise<void> {
         )
       `;
 
+      await sql`ALTER TABLE ncit_courses ADD COLUMN IF NOT EXISTS enforce_schedule BOOLEAN NOT NULL DEFAULT TRUE`;
+      // Keep the seeded DCA-2026 demo course unlocked by default for walkthrough testing (admin can toggle it on anytime)
+      await sql`UPDATE ncit_courses SET enforce_schedule = FALSE WHERE id = 'crs_dca_2026'`;
       await sql`CREATE INDEX IF NOT EXISTS idx_ncit_subjects_course ON ncit_subjects (course_id)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_ncit_qb_subject ON ncit_question_bank (subject_id)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_ncit_enroll_student ON ncit_enrollments (student_id)`;
@@ -309,6 +312,7 @@ export function mapCourse(r: Record<string, unknown>): Course {
     examDate: toDateStr(r.exam_date),
     startTime: r.start_time ? String(r.start_time) : undefined,
     durationMinutes: Number(r.duration_minutes ?? 60),
+    enforceSchedule: r.enforce_schedule === undefined ? true : Boolean(r.enforce_schedule),
     isActive: Boolean(r.is_active),
     createdBy: String(r.created_by),
     createdAt: toIso(r.created_at),

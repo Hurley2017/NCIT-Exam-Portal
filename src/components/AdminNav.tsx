@@ -4,20 +4,43 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BookOpen, Users, ClipboardCheck, Zap } from 'lucide-react';
-
-const TABS = [
-  { href: '/admin', label: 'Courses & Banks', icon: BookOpen, match: (p: string) => p === '/admin' || p.startsWith('/admin/courses') || p.startsWith('/admin/subjects') },
-  { href: '/admin/students', label: 'Students & Import', icon: Users, match: (p: string) => p.startsWith('/admin/students') },
-  { href: '/admin/approvals', label: 'Approvals & Marks', icon: ClipboardCheck, match: (p: string) => p.startsWith('/admin/approvals') },
-  { href: '/teacher/legacy', label: 'Quick Exams', icon: Zap, match: (p: string) => p.startsWith('/teacher') },
-];
+import { useLanguage } from '@/components/LanguageProvider';
 
 export function AdminNav() {
   const pathname = usePathname();
+  const { t } = useLanguage();
+
+  const tabs = [
+    {
+      href: '/admin',
+      label: t('navCoursesBanks'),
+      icon: BookOpen,
+      match: (p: string) =>
+        p === '/admin' || p.startsWith('/admin/courses') || p.startsWith('/admin/subjects'),
+    },
+    {
+      href: '/admin/students',
+      label: t('navStudentsImport'),
+      icon: Users,
+      match: (p: string) => p.startsWith('/admin/students'),
+    },
+    {
+      href: '/admin/approvals',
+      label: t('navApprovalsMarks'),
+      icon: ClipboardCheck,
+      match: (p: string) => p.startsWith('/admin/approvals'),
+    },
+    {
+      href: '/teacher/legacy',
+      label: t('navQuickExams'),
+      icon: Zap,
+      match: (p: string) => p.startsWith('/teacher'),
+    },
+  ];
 
   return (
     <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
-      {TABS.map(({ href, label, icon: Icon, match }) => {
+      {tabs.map(({ href, label, icon: Icon, match }) => {
         const active = match(pathname);
         return (
           <Link

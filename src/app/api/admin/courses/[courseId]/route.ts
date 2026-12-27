@@ -76,6 +76,10 @@ export async function PUT(
       body.durationMinutes !== undefined
         ? Math.max(5, Math.min(480, Number(body.durationMinutes) || curr.durationMinutes))
         : curr.durationMinutes;
+    const enforceSchedule =
+      body.enforceSchedule !== undefined
+        ? Boolean(body.enforceSchedule)
+        : Boolean(curr.enforceSchedule ?? true);
     const isActive = body.isActive !== undefined ? Boolean(body.isActive) : curr.isActive;
     const now = new Date().toISOString();
 
@@ -87,6 +91,7 @@ export async function PUT(
         exam_date = ${examDate},
         start_time = ${startTime},
         duration_minutes = ${durationMinutes},
+        enforce_schedule = ${enforceSchedule},
         is_active = ${isActive},
         updated_at = ${now}
       WHERE id = ${courseId}

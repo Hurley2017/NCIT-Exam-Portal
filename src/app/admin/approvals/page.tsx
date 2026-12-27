@@ -12,11 +12,13 @@ import {
 } from 'lucide-react';
 import { AdminNav } from '@/components/AdminNav';
 import { useToast } from '@/components/ToastProvider';
+import { useLanguage } from '@/components/LanguageProvider';
 import { formatDateTime } from '@/lib/utils';
 import type { PracticalSubmission, TheoryAttempt } from '@/lib/ems-types';
 
 export default function AdminApprovalsPage() {
   const { notify } = useToast();
+  const { t } = useLanguage();
   const [theory, setTheory] = useState<TheoryAttempt[]>([]);
   const [practical, setPractical] = useState<PracticalSubmission[]>([]);
   const [courses, setCourses] = useState<Array<{ id: string; code: string; name: string }>>([]);
@@ -177,10 +179,10 @@ export default function AdminApprovalsPage() {
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-ncit-navy">
-            Approvals, Grading &amp; Results
+            {t('approvalsTitle')}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Approve Theory &amp; Practical exams, enter or update obtained marks, and publish finalized results to student dashboards.
+            {t('approvalsSub')}
           </p>
         </div>
         <a
@@ -188,7 +190,7 @@ export default function AdminApprovalsPage() {
           className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-ncit-navy shadow-sm hover:bg-slate-50"
         >
           <Download className="h-4 w-4 text-ncit-blue" />
-          Export CSV Marksheet
+          {t('exportCsvMarksheet')}
         </a>
       </div>
 
@@ -235,7 +237,7 @@ export default function AdminApprovalsPage() {
           onChange={(e) => setCourseFilter(e.target.value)}
           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
         >
-          <option value="">All Courses</option>
+          <option value="">{t('allCourses')}</option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
               {c.code}
@@ -248,9 +250,9 @@ export default function AdminApprovalsPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
         >
-          <option value="">All Status</option>
-          <option value="submitted">Pending Approval</option>
-          <option value="approved">Approved</option>
+          <option value="">{t('allStatus')}</option>
+          <option value="submitted">{t('pendingApproval')}</option>
+          <option value="approved">{t('approved')}</option>
         </select>
       </div>
 
@@ -266,50 +268,50 @@ export default function AdminApprovalsPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {filteredTheory.map((t) => {
-              const d = drafts[t.id] || { marks: String(t.obtainedMarks), remarks: '' };
+            {filteredTheory.map((item) => {
+              const d = drafts[item.id] || { marks: String(item.obtainedMarks), remarks: '' };
               return (
                 <div
-                  key={t.id}
+                  key={item.id}
                   className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold text-ncit-navy">
-                          {t.enrollmentNumber}
+                          {item.enrollmentNumber}
                         </span>
                         <span className="text-sm font-bold text-slate-900">
-                          {t.studentName}
+                          {item.studentName}
                         </span>
                         <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                          {t.courseCode} • {t.subjectCode}
+                          {item.courseCode} • {item.subjectCode}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                            t.status === 'approved'
+                            item.status === 'approved'
                               ? 'bg-emerald-100 text-emerald-700'
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
-                          {t.status === 'approved' ? 'Approved & Published' : 'Pending Approval'}
+                          {item.status === 'approved' ? t('approvedAndPublished') : t('pendingApproval')}
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-slate-500">
-                        Submitted: {formatDateTime(t.submittedAt)} • Correct:{' '}
-                        <strong className="text-emerald-700">{t.correctCount}</strong> • Wrong:{' '}
-                        <strong className="text-red-600">{t.wrongCount}</strong> • Unanswered:{' '}
-                        {t.unansweredCount}
-                        {t.tabSwitchCount > 0 && (
+                        Submitted: {formatDateTime(item.submittedAt)} • {t('correctAnswers')}:{' '}
+                        <strong className="text-emerald-700">{item.correctCount}</strong> • {t('wrongAnswers')}:{' '}
+                        <strong className="text-red-600">{item.wrongCount}</strong> • {t('unanswered')}:{' '}
+                        {item.unansweredCount}
+                        {item.tabSwitchCount > 0 && (
                           <span className="ml-2 inline-flex items-center gap-1 text-red-600 font-semibold">
-                            <AlertTriangle className="h-3 w-3" /> {t.tabSwitchCount} tab switch(es)
+                            <AlertTriangle className="h-3 w-3" /> {item.tabSwitchCount} tab switch(es)
                           </span>
                         )}
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="text-lg font-extrabold text-ncit-navy tabular-nums">
-                        Raw: {t.obtainedMarks} / {t.totalMarks}
+                        Raw: {item.obtainedMarks} / {item.totalMarks}
                       </p>
                     </div>
                   </div>
@@ -317,18 +319,18 @@ export default function AdminApprovalsPage() {
                   <div className="grid gap-3 sm:grid-cols-12 items-end border-t border-slate-100 pt-3">
                     <div className="sm:col-span-3">
                       <label className="block text-[11px] font-semibold text-slate-700">
-                        Final Marks (0–{t.totalMarks})
+                        Final Marks (0–{item.totalMarks})
                       </label>
                       <input
                         type="number"
                         min={0}
-                        max={t.totalMarks}
+                        max={item.totalMarks}
                         step="0.5"
                         value={d.marks}
                         onChange={(e) =>
                           setDrafts((prev) => ({
                             ...prev,
-                            [t.id]: { ...d, marks: e.target.value },
+                            [item.id]: { ...d, marks: e.target.value },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold"
@@ -336,7 +338,7 @@ export default function AdminApprovalsPage() {
                     </div>
                     <div className="sm:col-span-6">
                       <label className="block text-[11px] font-semibold text-slate-700">
-                        Remarks (visible to student after approval)
+                        {t('adminRemarksLabel')}
                       </label>
                       <input
                         type="text"
@@ -344,7 +346,7 @@ export default function AdminApprovalsPage() {
                         onChange={(e) =>
                           setDrafts((prev) => ({
                             ...prev,
-                            [t.id]: { ...d, remarks: e.target.value },
+                            [item.id]: { ...d, remarks: e.target.value },
                           }))
                         }
                         placeholder="Optional approval remark..."
@@ -354,16 +356,16 @@ export default function AdminApprovalsPage() {
                     <div className="sm:col-span-3">
                       <button
                         type="button"
-                        disabled={savingId === t.id}
-                        onClick={() => approveTheory(t)}
+                        disabled={savingId === item.id}
+                        onClick={() => approveTheory(item)}
                         className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                       >
-                        {savingId === t.id ? (
+                        {savingId === item.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : (
                           <CheckCircle2 className="h-3.5 w-3.5" />
                         )}
-                        {t.status === 'approved' ? 'Update Marks' : 'Approve & Publish'}
+                        {item.status === 'approved' ? t('updateMarks') : t('approveAndPublish')}
                       </button>
                     </div>
                   </div>
@@ -477,7 +479,7 @@ export default function AdminApprovalsPage() {
                       ) : (
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       )}
-                      {p.status === 'approved' ? 'Update Marks' : 'Approve & Publish'}
+                      {p.status === 'approved' ? t('updateMarks') : t('approveAndPublish')}
                     </button>
                   </div>
                 </div>

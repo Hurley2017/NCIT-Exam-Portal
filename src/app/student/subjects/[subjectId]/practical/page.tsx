@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useToast } from '@/components/ToastProvider';
+import { useLanguage } from '@/components/LanguageProvider';
 import { formatDateTime } from '@/lib/utils';
 import type { BankQuestion, Course, PracticalSubmission, Subject } from '@/lib/ems-types';
 
@@ -22,6 +23,7 @@ export default function PracticalExamPage({
 }) {
   const { subjectId } = use(params);
   const { notify } = useToast();
+  const { t } = useLanguage();
 
   const [course, setCourse] = useState<Course | null>(null);
   const [subject, setSubject] = useState<Subject | null>(null);
@@ -144,7 +146,7 @@ export default function PracticalExamPage({
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-ncit-navy flex items-center gap-2">
           <Paperclip className="h-4 w-4 text-amber-600" />
-          Practical Assignments &amp; Question Papers
+          {t('practicalAssignmentsTitle')}
         </h2>
         {items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
@@ -237,7 +239,7 @@ export default function PracticalExamPage({
           className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
         >
           <h2 className="text-base font-bold text-ncit-navy">
-            {submission ? 'Replace Uploaded Answer Sheet' : 'Upload Completed Answer Sheet'}
+            {submission ? t('replaceAnswerSheet') : t('uploadAnswerSheet')}
           </h2>
 
           {error && (
@@ -267,7 +269,7 @@ export default function PracticalExamPage({
           </label>
 
           <p className="text-[11px] text-slate-500">
-            Note: Uploaded practical files are automatically deleted 6 months after upload to optimize storage. Your final marks remain permanently available in your portal.
+              {t('retentionNotice')}
           </p>
 
           <div className="flex justify-end">
@@ -281,7 +283,7 @@ export default function PracticalExamPage({
               ) : (
                 <Upload className="h-4 w-4" />
               )}
-              {submission ? 'Upload Replacement' : 'Submit Answer Sheet'}
+              {submission ? t('uploadReplacement') : t('submitAnswerSheet')}
             </button>
           </div>
         </form>

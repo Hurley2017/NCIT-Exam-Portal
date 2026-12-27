@@ -8,6 +8,7 @@ export interface Course {
   examDate?: string; // YYYY-MM-DD
   startTime?: string; // HH:MM (24h)
   durationMinutes: number;
+  enforceSchedule?: boolean;
   isActive: boolean;
   createdBy: string;
   createdAt: string;

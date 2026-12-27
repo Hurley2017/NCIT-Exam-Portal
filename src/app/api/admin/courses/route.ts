@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
     const examDate = body.examDate ? String(body.examDate).slice(0, 10) : null;
     const startTime = body.startTime ? String(body.startTime).slice(0, 5) : null;
     const durationMinutes = Math.max(5, Math.min(480, Number(body.durationMinutes) || 60));
+    const enforceSchedule = body.enforceSchedule !== undefined ? Boolean(body.enforceSchedule) : true;
     const isActive = body.isActive !== undefined ? Boolean(body.isActive) : true;
 
     if (!code || !name) {
@@ -58,11 +59,11 @@ export async function POST(req: NextRequest) {
     const inserted = await sql`
       INSERT INTO ncit_courses (
         id, code, name, description, exam_date, start_time,
-        duration_minutes, is_active, created_by, created_at, updated_at
+        duration_minutes, enforce_schedule, is_active, created_by, created_at, updated_at
       )
       VALUES (
         ${id}, ${code}, ${name}, ${description}, ${examDate}, ${startTime},
-        ${durationMinutes}, ${isActive}, ${user.id}, ${now}, ${now}
+        ${durationMinutes}, ${enforceSchedule}, ${isActive}, ${user.id}, ${now}, ${now}
       )
       RETURNING *
     `;

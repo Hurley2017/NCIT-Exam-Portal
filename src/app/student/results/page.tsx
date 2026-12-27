@@ -11,10 +11,12 @@ import {
   Printer,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { useLanguage } from '@/components/LanguageProvider';
 import { computeLetterGrade, formatDateTime } from '@/lib/utils';
 import type { PracticalSubmission, TheoryAttempt } from '@/lib/ems-types';
 
 export default function StudentFinalResultsPage() {
+  const { t } = useLanguage();
   const [theory, setTheory] = useState<TheoryAttempt[]>([]);
   const [practical, setPractical] = useState<PracticalSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,9 +60,9 @@ export default function StudentFinalResultsPage() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-ncit-navy">My Exam Results</h1>
+            <h1 className="text-2xl font-bold text-ncit-navy">{t('myExamResults')}</h1>
             <p className="text-xs text-slate-500">
-              Finalized marks appear once approved by the Admin / Franchise Panel.
+              {t('resultsPublishNotice')}
             </p>
           </div>
         </div>
@@ -70,7 +72,7 @@ export default function StudentFinalResultsPage() {
           className="no-print inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-ncit-navy hover:bg-slate-50"
         >
           <Printer className="h-4 w-4 text-ncit-blue" />
-          Print Results
+          {t('printResults')}
         </button>
       </div>
 
@@ -83,7 +85,7 @@ export default function StudentFinalResultsPage() {
         <div className="space-y-6">
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-ncit-navy flex items-center gap-2">
-              <Award className="h-5 w-5 text-ncit-blue" /> Theory Exam Results
+              <Award className="h-5 w-5 text-ncit-blue" /> {t('theoryExamResults')}
             </h2>
             {theory.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
@@ -148,7 +150,7 @@ export default function StudentFinalResultsPage() {
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-ncit-navy flex items-center gap-2">
-              <Award className="h-5 w-5 text-amber-600" /> Practical Exam Results
+              <Award className="h-5 w-5 text-amber-600" /> {t('practicalExamResults')}
             </h2>
             {practical.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">

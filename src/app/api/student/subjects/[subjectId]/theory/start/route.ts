@@ -109,6 +109,28 @@ export async function POST(
     });
   }
 
+  // Enforce strict exam schedule window when enabled on the course
+  if (course.enforceSchedule && schedule.windowStatus === 'upcoming') {
+    return NextResponse.json(
+      {
+        error: `This exam has not started yet. Scheduled for ${schedule.examDate} at ${schedule.startTime} (IST).`,
+        code: 'EXAM_UPCOMING',
+        schedule,
+      },
+      { status: 403 }
+    );
+  }
+  if (course.enforceSchedule && schedule.windowStatus === 'ended') {
+    return NextResponse.json(
+      {
+        error: `The scheduled exam window closed (${schedule.examDate} ${schedule.startTime} IST, ${schedule.durationMinutes} min).`,
+        code: 'EXAM_ENDED',
+        schedule,
+      },
+      { status: 403 }
+    );
+  }
+
   const questionOrder = shuffleArray(mcqs.map((q) => q.id));
   const optionOrderMap: Record<string, string[]> = {};
   for (const q of mcqs) {

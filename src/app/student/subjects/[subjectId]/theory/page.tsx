@@ -19,6 +19,7 @@ import {
 import { BrandLogo } from '@/components/BrandLogo';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { useToast } from '@/components/ToastProvider';
+import { useLanguage } from '@/components/LanguageProvider';
 import { formatDuration } from '@/lib/utils';
 import type { Course, ResolvedSchedule, StudentBankMcq, Subject, TheoryAttempt } from '@/lib/ems-types';
 
@@ -29,6 +30,7 @@ export default function TheoryExamPage({
 }) {
   const { subjectId } = use(params);
   const { notify } = useToast();
+  const { t } = useLanguage();
 
   const [phase, setPhase] = useState<'loading' | 'active' | 'result' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -264,28 +266,28 @@ export default function TheoryExamPage({
               <p className="mt-1 text-2xl font-extrabold text-emerald-700 tabular-nums">
                 {attempt.correctCount}
               </p>
-              <p className="text-[11px] font-semibold text-emerald-900">Correct Answers</p>
+              <p className="text-[11px] font-semibold text-emerald-900">{t('correctAnswers')}</p>
             </div>
             <div className="rounded-xl border border-red-200 bg-red-50 p-4">
               <XCircle className="mx-auto h-5 w-5 text-red-600" />
               <p className="mt-1 text-2xl font-extrabold text-red-700 tabular-nums">
                 {attempt.wrongCount}
               </p>
-              <p className="text-[11px] font-semibold text-red-900">Wrong Answers</p>
+              <p className="text-[11px] font-semibold text-red-900">{t('wrongAnswers')}</p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <MinusCircle className="mx-auto h-5 w-5 text-slate-500" />
               <p className="mt-1 text-2xl font-extrabold text-slate-700 tabular-nums">
                 {attempt.unansweredCount}
               </p>
-              <p className="text-[11px] font-semibold text-slate-600">Unanswered</p>
+              <p className="text-[11px] font-semibold text-slate-600">{t('unanswered')}</p>
             </div>
             <div className="rounded-xl border border-ncit-blue/30 bg-ncit-blue/5 p-4">
               <Award className="mx-auto h-5 w-5 text-ncit-blue" />
               <p className="mt-1 text-2xl font-extrabold text-ncit-navy tabular-nums">
                 {finalMarks}/{attempt.totalMarks}
               </p>
-              <p className="text-[11px] font-semibold text-ncit-blue">Obtained Marks</p>
+              <p className="text-[11px] font-semibold text-ncit-blue">{t('obtainedMarks')}</p>
             </div>
           </div>
 
@@ -300,13 +302,13 @@ export default function TheoryExamPage({
               href={`/student/subjects/${subjectId}`}
               className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Back to Exam Modes
+              {t('backToExamModes')}
             </Link>
             <Link
               href="/student/results"
               className="rounded-xl bg-ncit-blue px-5 py-2.5 text-sm font-semibold text-white hover:bg-ncit-blue-dark"
             >
-              View All Results
+              {t('viewAllResults')}
             </Link>
           </div>
         </div>
@@ -357,7 +359,7 @@ export default function TheoryExamPage({
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-700"
               >
                 <Send className="h-4 w-4" />
-                <span className="hidden sm:inline">Final Submit</span>
+                <span className="hidden sm:inline">{t('finalSubmit')}</span>
               </button>
             </div>
           </div>
@@ -365,19 +367,19 @@ export default function TheoryExamPage({
           {/* Exam Metadata HUD Strip */}
           <div className="mt-2.5 grid grid-cols-4 gap-2 text-center text-[10px] sm:text-xs">
             <div className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1">
-              <span className="text-slate-500 block">Questions</span>
+              <span className="text-slate-500 block">{t('questions')}</span>
               <strong className="text-ncit-navy">{questions.length}</strong>
             </div>
             <div className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1">
-              <span className="text-slate-500 block">Total Marks</span>
+              <span className="text-slate-500 block">{t('totalMarks')}</span>
               <strong className="text-ncit-navy">{totalMarks}</strong>
             </div>
             <div className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1">
-              <span className="text-slate-500 block">Allotted</span>
+              <span className="text-slate-500 block">{t('allotted')}</span>
               <strong className="text-ncit-navy">{schedule?.durationMinutes}m</strong>
             </div>
             <div className="rounded-lg bg-ncit-blue/5 border border-ncit-blue/20 px-2 py-1">
-              <span className="text-ncit-blue block">Progress</span>
+              <span className="text-ncit-blue block">{t('progress')}</span>
               <strong className="text-ncit-navy">
                 {answeredCount}/{questions.length} ({progressPct}%)
               </strong>
@@ -479,7 +481,7 @@ export default function TheoryExamPage({
                   onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 disabled:opacity-40"
                 >
-                  <ChevronLeft className="h-4 w-4" /> Previous
+                  <ChevronLeft className="h-4 w-4" /> {t('previous')}
                 </button>
                 {currentIdx < questions.length - 1 ? (
                   <button
@@ -487,7 +489,7 @@ export default function TheoryExamPage({
                     onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-ncit-navy px-4 py-2 text-sm font-semibold text-white"
                   >
-                    Next <ChevronRight className="h-4 w-4" />
+                    {t('next')} <ChevronRight className="h-4 w-4" />
                   </button>
                 ) : (
                   <button
@@ -495,7 +497,7 @@ export default function TheoryExamPage({
                     onClick={() => setShowSubmitModal(true)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white"
                   >
-                    <Send className="h-4 w-4" /> Final Submit
+                    <Send className="h-4 w-4" /> {t('finalSubmit')}
                   </button>
                 )}
               </div>
@@ -505,7 +507,7 @@ export default function TheoryExamPage({
 
         <aside className="lg:col-span-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-3">
-            <h3 className="text-sm font-bold text-ncit-navy">Question Palette</h3>
+            <h3 className="text-sm font-bold text-ncit-navy">{t('questionPalette')}</h3>
             <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
               {questions.map((item, idx) => {
                 const isAns = Boolean(answers[item.id]);

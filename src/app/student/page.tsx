@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import type { Course, PracticalSubmission, ResolvedSchedule, Subject, TheoryAttempt } from '@/lib/ems-types';
+import { useLanguage } from '@/components/LanguageProvider';
 
 interface SubjectWithState extends Subject {
   schedule: ResolvedSchedule;
@@ -27,6 +28,7 @@ interface CourseWithSubjects extends Course {
 }
 
 export default function StudentPortalPage() {
+  const { t } = useLanguage();
   const [courses, setCourses] = useState<CourseWithSubjects[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -64,10 +66,10 @@ export default function StudentPortalPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-ncit-navy">
-            Student Examination Portal
+            {t('studentDashTitle')}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Select an enrolled subject to take your Theory (MCQ) or Practical exam.
+            {t('studentDashSub')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -76,14 +78,14 @@ export default function StudentPortalPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-ncit-navy px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-ncit-navy/90"
           >
             <Award className="h-4 w-4 text-amber-300" />
-            Finalized Results
+            {t('finalizedResults')}
           </Link>
           <Link
             href="/profile"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
             <UserIcon className="h-4 w-4 text-ncit-blue" />
-            Profile &amp; Password
+            {t('profileAndPassword')}
           </Link>
         </div>
       </div>
@@ -96,9 +98,9 @@ export default function StudentPortalPage() {
       ) : courses.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-2">
           <BookOpen className="mx-auto h-10 w-10 text-slate-300" />
-          <h2 className="text-lg font-bold text-ncit-navy">No Courses Enrolled Yet</h2>
+          <h2 className="text-lg font-bold text-ncit-navy">{t('noCoursesEnrolled')}</h2>
           <p className="text-sm text-slate-500">
-            Contact your Admin / Franchise Center to enroll your account in a course.
+            {t('noCoursesEnrolledSub')}
           </p>
         </div>
       ) : (
@@ -155,12 +157,12 @@ export default function StudentPortalPage() {
                           }`}
                         >
                           {s.schedule.windowStatus === 'live'
-                            ? 'Live'
+                            ? t('statusLive')
                             : s.schedule.windowStatus === 'upcoming'
-                            ? 'Upcoming'
+                            ? t('statusUpcoming')
                             : s.schedule.windowStatus === 'ended'
-                            ? 'Closed'
-                            : 'Open'}
+                            ? t('statusClosed')
+                            : t('statusOpen')}
                         </span>
                       </div>
 
@@ -221,7 +223,7 @@ export default function StudentPortalPage() {
                         href={`/student/subjects/${s.id}`}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-ncit-blue px-4 py-2 text-xs font-semibold text-white hover:bg-ncit-blue-dark"
                       >
-                        Select Exam Mode
+                        {t('selectExamMode')}
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>

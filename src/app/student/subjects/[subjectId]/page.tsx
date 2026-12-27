@@ -11,8 +11,10 @@ import {
   Calendar,
   CheckCircle2,
   Loader2,
+  Lock,
 } from 'lucide-react';
 import type { Course, PracticalSubmission, ResolvedSchedule, Subject, TheoryAttempt } from '@/lib/ems-types';
+import { useLanguage } from '@/components/LanguageProvider';
 
 export default function ExamModeSelectionPage({
   params,
@@ -20,6 +22,7 @@ export default function ExamModeSelectionPage({
   params: Promise<{ subjectId: string }>;
 }) {
   const { subjectId } = use(params);
+  const { t } = useLanguage();
   const [course, setCourse] = useState<Course | null>(null);
   const [subject, setSubject] = useState<Subject | null>(null);
   const [schedule, setSchedule] = useState<ResolvedSchedule | null>(null);
@@ -73,6 +76,12 @@ export default function ExamModeSelectionPage({
     );
   }
 
+  const isLockedUpcoming =
+    course.enforceSchedule !== false && schedule.windowStatus === 'upcoming' && !theoryAttempt;
+  const isLockedEnded =
+    course.enforceSchedule !== false && schedule.windowStatus === 'ended' && !theoryAttempt;
+  const isTheoryLocked = isLockedUpcoming || isLockedEnded;
+
   return (
     <div className="mx-auto max-w-4xl px-3 sm:px-6 py-6 sm:py-10 space-y-6">
       <div className="flex items-start gap-3">
@@ -101,8 +110,22 @@ export default function ExamModeSelectionPage({
       </div>
 
       <p className="text-sm font-semibold text-slate-700">
-        Please select your examination mode to continue:
+        {t('chooseExamModePrompt')}
       </p>
+
+      {isTheoryLocked && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          <div>
+            <p className="font-bold">
+              {isLockedUpcoming ? t('examLockedUpcoming') : t('examLockedEnded')}
+            </p>
+            <p className="text-xs mt-0.5">
+              Scheduled window: {schedule.examDate} {schedule.startTime} IST ({schedule.durationMinutes} min).
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-5 sm:grid-cols-2">
         {/* Theory Exam Card */}
@@ -111,9 +134,9 @@ export default function ExamModeSelectionPage({
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ncit-blue/10 text-ncit-blue">
               <FileQuestion className="h-6 w-6" />
             </div>
-            <h2 className="text-xl font-bold text-ncit-navy">Theory Exam (MCQ)</h2>
+            <h2 className="text-xl font-bold text-ncit-navy">{t('theoryExamTitle')}</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Interactive multiple-choice examination with live countdown timer, question navigation, HUD telemetry, and instant provisional scoring on submit.
+              {t('theoryExamDesc')}
             </p>
             <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-700 pt-1">
               <span className="rounded-lg bg-slate-100 px-2.5 py-1">
@@ -138,17 +161,28 @@ export default function ExamModeSelectionPage({
           </div>
 
           <div className="mt-6">
-            <Link
-              href={`/student/subjects/${subject.id}/theory`}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ncit-blue py-3 text-sm font-bold text-white hover:bg-ncit-blue-dark"
-            >
-              {theoryAttempt?.status === 'in_progress'
-                ? 'Resume Theory Exam'
-                : theoryAttempt
-                ? 'View Theory Result'
-                : 'Start Theory Exam'}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {isTheoryLocked ? (
+              <button
+                type="button"
+                disabled
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-200 py-3 text-sm font-bold text-slate-500 cursor-not-allowed"
+              >
+                <Lock className="h-4 w-4" />
+                {isLockedUpcoming ? t('examLockedUpcoming') : t('examLockedEnded')}
+              </button>
+            ) : (
+              <Link
+                href={`/student/subjects/${subject.id}/theory`}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ncit-blue py-3 text-sm font-bold text-white hover:bg-ncit-blue-dark"
+              >
+                {theoryAttempt?.status === 'in_progress'
+                  ? t('resumeTheoryExam')
+                  : theoryAttempt
+                  ? t('viewTheoryResult')
+                  : t('startTheoryExam')}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
           </div>
         </div>
 
@@ -158,9 +192,9 @@ export default function ExamModeSelectionPage({
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
               <Paperclip className="h-6 w-6" />
             </div>
-            <h2 className="text-xl font-bold text-ncit-navy">Practical Exam</h2>
+            <h2 className="text-xl font-bold text-ncit-navy">{t('practicalExamTitle')}</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Download your practical question paper / assignment files and upload your completed answer sheet (PDF, Word, Excel, or Images — max 10 MB).
+              {t('practicalExamDesc')}
             </p>
             <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-700 pt-1">
               <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-amber-900">
@@ -189,7 +223,7 @@ export default function ExamModeSelectionPage({
               href={`/student/subjects/${subject.id}/practical`}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 py-3 text-sm font-bold text-white hover:bg-amber-700"
             >
-              {practicalSubmission ? 'View / Update Submission' : 'Open Practical Exam'}
+              {practicalSubmission ? t('viewUpdateSubmission') : t('openPracticalExam')}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

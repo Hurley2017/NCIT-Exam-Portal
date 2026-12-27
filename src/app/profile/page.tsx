@@ -13,6 +13,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useToast } from '@/components/ToastProvider';
+import { useLanguage } from '@/components/LanguageProvider';
 import type { SafeUser } from '@/lib/types';
 import type { Course } from '@/lib/ems-types';
 
@@ -21,6 +22,7 @@ function ProfileContent() {
   const searchParams = useSearchParams();
   const forced = searchParams.get('force') === '1';
   const { notify } = useToast();
+  const { t } = useLanguage();
 
   const [user, setUser] = useState<SafeUser | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -117,9 +119,9 @@ function ProfileContent() {
           </Link>
         )}
         <div>
-          <h1 className="text-2xl font-bold text-ncit-navy">Student Profile &amp; Security</h1>
+          <h1 className="text-2xl font-bold text-ncit-navy">{t('profileTitle')}</h1>
           <p className="text-xs text-slate-500">
-            View your personal details, enrolled courses, and update your password.
+            {t('profileSub')}
           </p>
         </div>
       </div>
@@ -128,9 +130,9 @@ function ProfileContent() {
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
           <div>
-            <p className="font-bold">Password Change Required</p>
+            <p className="font-bold">{t('passwordChangeRequired')}</p>
             <p className="text-xs mt-0.5">
-              For your security, please replace your default password (your mobile number) before accessing your exams.
+              {t('passwordChangeRequiredDesc')}
             </p>
           </div>
         </div>
@@ -153,7 +155,7 @@ function ProfileContent() {
 
           <dl className="space-y-2.5 text-sm">
             <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Role</dt>
+              <dt className="text-slate-500">{t('roleLabel')}</dt>
               <dd className="font-semibold capitalize text-slate-900">
                 {user.role === 'teacher' ? 'Admin / Faculty' : 'Student'}
               </dd>
@@ -183,7 +185,7 @@ function ProfileContent() {
           {user.role === 'student' && (
             <div className="border-t border-slate-100 pt-4 space-y-2">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <BookOpen className="h-3.5 w-3.5 text-ncit-blue" /> Enrolled Courses
+                <BookOpen className="h-3.5 w-3.5 text-ncit-blue" /> {t('enrolledCourses')}
               </p>
               {courses.length === 0 ? (
                 <p className="text-xs text-slate-500">No courses enrolled yet.</p>
@@ -210,7 +212,7 @@ function ProfileContent() {
         >
           <div className="flex items-center gap-2 border-b border-slate-100 pb-4">
             <KeyRound className="h-5 w-5 text-ncit-blue" />
-            <h2 className="text-lg font-bold text-ncit-navy">Change Password</h2>
+            <h2 className="text-lg font-bold text-ncit-navy">{t('changePasswordTitle')}</h2>
           </div>
 
           {error && (
@@ -271,7 +273,7 @@ function ProfileContent() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-ncit-blue py-2.5 text-sm font-semibold text-white hover:bg-ncit-blue-dark disabled:opacity-60"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-            Update Password
+            {t('updatePasswordBtn')}
           </button>
         </form>
       </div>

@@ -18,6 +18,7 @@ import {
 import { AdminNav } from '@/components/AdminNav';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { useToast } from '@/components/ToastProvider';
+import { useLanguage } from '@/components/LanguageProvider';
 import type { Course, Subject } from '@/lib/ems-types';
 
 export default function AdminCourseSubjectsPage({
@@ -27,6 +28,7 @@ export default function AdminCourseSubjectsPage({
 }) {
   const { courseId } = use(params);
   const { notify } = useToast();
+  const { t } = useLanguage();
 
   const [course, setCourse] = useState<Course | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -196,7 +198,7 @@ export default function AdminCourseSubjectsPage({
           className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-ncit-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-ncit-blue-dark"
         >
           <Plus className="h-4 w-4" />
-          Add Subject
+          {t('addSubject')}
         </button>
       </div>
 
@@ -304,7 +306,7 @@ export default function AdminCourseSubjectsPage({
 
           <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
             <p className="text-xs font-bold text-amber-900">
-              Optional Subject-Level Schedule Override (leave blank to inherit course schedule)
+              {t('overrideSectionTitle')}
             </p>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
@@ -396,7 +398,7 @@ export default function AdminCourseSubjectsPage({
                           : 'bg-blue-50 text-ncit-blue'
                       }`}
                     >
-                      {hasOverride ? 'Custom Schedule Override' : 'Inherits Course Schedule'}
+                      {hasOverride ? t('customScheduleOverride') : t('inheritsCourseSchedule')}
                     </span>
                   </div>
                   <h3 className="text-lg font-bold text-ncit-navy">{s.name}</h3>
@@ -426,7 +428,7 @@ export default function AdminCourseSubjectsPage({
                     href={`/admin/subjects/${s.id}`}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-ncit-navy px-4 py-2 text-xs font-semibold text-white hover:bg-ncit-navy/90"
                   >
-                    Question Bank
+                    {t('questionBank')}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <button
@@ -435,7 +437,7 @@ export default function AdminCourseSubjectsPage({
                     className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
-                    Edit
+                    {t('edit')}
                   </button>
                   <button
                     type="button"

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AdminNav } from '@/components/AdminNav';
 import { useToast } from '@/components/ToastProvider';
+import { useLanguage } from '@/components/LanguageProvider';
 
 interface StudentRow {
   id: string;
@@ -34,6 +35,7 @@ interface CourseOpt {
 
 export default function AdminStudentsPage() {
   const { notify } = useToast();
+  const { t } = useLanguage();
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [courses, setCourses] = useState<CourseOpt[]>([]);
   const [loading, setLoading] = useState(true);
@@ -190,10 +192,10 @@ export default function AdminStudentsPage() {
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-ncit-navy">
-            Students &amp; Course Enrollment
+            {t('studentsTitle')}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Login ID is auto-generated from Enrollment Number; default password is the Mobile Number (forced change on first login).
+            {t('studentsSub')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -206,7 +208,7 @@ export default function AdminStudentsPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-ncit-blue/30 bg-white px-4 py-2 text-sm font-semibold text-ncit-blue hover:bg-ncit-blue/5"
           >
             <FileSpreadsheet className="h-4 w-4" />
-            Import Excel / CSV
+            {t('importExcelCsv')}
           </button>
           <button
             type="button"
@@ -217,7 +219,7 @@ export default function AdminStudentsPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-ncit-blue px-4 py-2 text-sm font-semibold text-white hover:bg-ncit-blue-dark"
           >
             <UserPlus className="h-4 w-4" />
-            Add Student
+            {t('addStudent')}
           </button>
         </div>
       </div>
@@ -232,7 +234,7 @@ export default function AdminStudentsPage() {
         >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-ncit-navy">
-              Bulk Import Students (Excel / CSV)
+              {t('bulkImportTitle')}
             </h2>
             <button type="button" onClick={() => setShowImport(false)}>
               <X className="h-4 w-4 text-slate-400" />
@@ -280,7 +282,7 @@ export default function AdminStudentsPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-ncit-blue px-5 py-2 text-sm font-semibold text-white hover:bg-ncit-blue-dark disabled:opacity-60"
             >
               {importing && <Loader2 className="h-4 w-4 animate-spin" />}
-              Upload &amp; Register Students
+              {t('uploadRegisterStudents')}
             </button>
           </div>
 
@@ -504,7 +506,7 @@ export default function AdminStudentsPage() {
                       }}
                       className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-ncit-navy hover:bg-slate-100"
                     >
-                      Manage Courses
+                      {t('manageCourses')}
                     </button>
                   </td>
                 </tr>

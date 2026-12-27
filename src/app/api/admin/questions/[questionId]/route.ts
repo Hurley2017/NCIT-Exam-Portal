@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth';
 import { ensureEmsSchema, getEmsSql, mapBankQuestion } from '@/lib/ems-db';
-import { deletePrivateBlob } from '@/lib/storage';
+import {
+  deletePrivateBlob,
+  isBlobConfigured,
+  uploadPrivateBlob,
+  validateUploadFile,
+} from '@/lib/storage';
 
 export async function PUT(
   req: NextRequest,
@@ -13,7 +18,6 @@ export async function PUT(
 
   const { questionId } = await context.params;
   try {
-    const body = await req.json();
     await ensureEmsSchema();
     const sql = getEmsSql();
 
@@ -22,9 +26,67 @@ export async function PUT(
       return NextResponse.json({ error: 'Question not found' }, { status: 404 });
     }
     const curr = mapBankQuestion(rows[0]);
+    const now = new Date().toISOString();
+    const contentType = req.headers.get('content-type') || '';
+
+    // Support multipart update for Practical assignments with optional replacement file
+    if (contentType.includes('multipart/form-data')) {
+      const form = await req.formData();
+      const promptRaw = String(form.get('prompt') || '').trim().slice(0, 3000);
+      const prompt = promptRaw || curr.prompt;
+      const marksRaw = Number(form.get('marks'));
+      const marks = Number.isFinite(marksRaw) && marksRaw > 0 ? Math.min(200, marksRaw) : curr.marks;
+      const removeAttachment = String(form.get('removeAttachment') || '') === 'true';
+      const fileEntry = form.get('file');
+
+      let nextPath = curr.attachmentPathname ?? null;
+      let nextName = curr.attachmentName ?? null;
+      let nextSize = curr.attachmentSize ?? null;
+      let nextType = curr.attachmentType ?? null;
+      let oldPathToDelete: string | null = null;
+
+      if (fileEntry && fileEntry instanceof File && fileEntry.size > 0) {
+        const validation = validateUploadFile(fileEntry);
+        if (!validation.ok) {
+          return NextResponse.json({ error: validation.error }, { status: 400 });
+        }
+        if (!isBlobConfigured()) {
+          return NextResponse.json({ error: 'Blob storage is not configured.' }, { status: 503 });
+        }
+        const uploaded = await uploadPrivateBlob('questions', fileEntry, validation.safeName);
+        oldPathToDelete = curr.attachmentPathname ?? null;
+        nextPath = uploaded.pathname;
+        nextName = validation.safeName;
+        nextSize = uploaded.size;
+        nextType = uploaded.contentType;
+      } else if (removeAttachment && curr.attachmentPathname) {
+        oldPathToDelete = curr.attachmentPathname;
+        nextPath = null;
+        nextName = null;
+        nextSize = null;
+        nextType = null;
+      }
+
+      const updated = await sql`
+        UPDATE ncit_question_bank
+        SET
+          prompt = ${prompt},
+          marks = ${marks},
+          attachment_pathname = ${nextPath},
+          attachment_name = ${nextName},
+          attachment_size = ${nextSize},
+          attachment_type = ${nextType},
+          updated_at = ${now}
+        WHERE id = ${questionId}
+        RETURNING *
+      `;
+      if (oldPathToDelete) await deletePrivateBlob(oldPathToDelete);
+      return NextResponse.json({ question: mapBankQuestion(updated[0]) });
+    }
+
+    const body = await req.json();
     const prompt = body.prompt !== undefined ? String(body.prompt).trim().slice(0, 3000) || curr.prompt : curr.prompt;
     const marks = body.marks !== undefined ? Math.max(1, Math.min(200, Number(body.marks) || curr.marks)) : curr.marks;
-    const now = new Date().toISOString();
 
     if (curr.type === 'MCQ') {
       const options = Array.isArray(body.options)
