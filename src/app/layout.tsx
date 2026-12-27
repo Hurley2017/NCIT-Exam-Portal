@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Noto_Sans_Bengali } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import './globals.css';
 import { getSessionUser } from '@/lib/auth';
 import { Navbar } from '@/components/Navbar';
@@ -9,12 +9,6 @@ import { LanguageProvider } from '@/components/LanguageProvider';
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
-});
-
-const notoBengali = Noto_Sans_Bengali({
-  subsets: ['bengali'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-noto-bengali',
 });
 
 export const viewport: Viewport = {
@@ -45,7 +39,19 @@ export default async function RootLayout({
   const user = await getSessionUser();
 
   return (
-    <html lang="en" className={`${inter.variable} ${notoBengali.variable}`}>
+    <html lang="en" className={inter.variable}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
+        />
+      </head>
       <body className="min-h-screen overflow-x-hidden font-sans antialiased flex flex-col bg-slate-50 text-slate-900">
         <LanguageProvider>
           <ToastProvider>

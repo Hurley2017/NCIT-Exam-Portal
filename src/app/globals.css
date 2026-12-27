@@ -7,7 +7,7 @@
   --color-ncit-navy: #1f2462;
   --color-ncit-red: #dc2626;
   --color-ncit-gold: #f5a623;
-  --font-sans: var(--font-inter), var(--font-noto-bengali), "Inter", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
