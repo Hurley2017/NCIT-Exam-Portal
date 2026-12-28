@@ -13,8 +13,11 @@ import type { User } from '@/lib/types';
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'teacher' && user.role !== 'admin') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (user.role !== 'admin') {
+    return NextResponse.json(
+      { error: 'Forbidden — Only Admin can bulk register students.' },
+      { status: 403 }
+    );
   }
 
   try {

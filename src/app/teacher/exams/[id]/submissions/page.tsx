@@ -27,7 +27,7 @@ export default function SubmissionsPage({
   const { id } = use(params);
   const { notify } = useToast();
   const { t } = useLanguage();
-  const [exam, setExam] = useState<Exam | null>(null);
+  const [exam, setExam] = useState<(Exam & { teacherName?: string; teacherLoginId?: string }) | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -201,7 +201,7 @@ export default function SubmissionsPage({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
-            href="/teacher"
+            href="/teacher/legacy"
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -213,18 +213,36 @@ export default function SubmissionsPage({
             <p className="text-sm text-slate-500">
               Code: <code className="font-semibold text-ncit-navy">{exam.code}</code> •{' '}
               Pass marks: {exam.passingMarks}/{totalExamMarks}
+              {exam.teacherName && (
+                <>
+                  {' '}• Added by:{' '}
+                  <span className="font-semibold text-ncit-navy">
+                    {exam.teacherName}
+                    {exam.teacherLoginId ? ` (${exam.teacherLoginId})` : ''}
+                  </span>
+                </>
+              )}
             </p>
           </div>
         </div>
 
         {attempts.length > 0 && (
-          <a
-          href={`/api/teacher/exams/${exam.id}/export`}
-          className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-ncit-navy shadow-sm hover:bg-slate-50"
-        >
-            <Download className="h-4 w-4 text-ncit-blue" />
-            {t('exportCsv')}
-          </a>
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+            <a
+              href={`/api/teacher/exams/${exam.id}/export`}
+              className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-ncit-navy shadow-sm hover:bg-slate-50"
+            >
+              <Download className="h-4 w-4 text-slate-600" />
+              {t('exportCsv')}
+            </a>
+            <a
+              href={`/api/teacher/exams/${exam.id}/export?format=detailed`}
+              className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-ncit-blue px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-ncit-blue-dark"
+            >
+              <Download className="h-4 w-4" />
+              Detailed Q&amp;A CSV
+            </a>
+          </div>
         )}
       </div>
 

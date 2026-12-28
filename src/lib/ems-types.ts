@@ -11,6 +11,9 @@ export interface Course {
   enforceSchedule?: boolean;
   isActive: boolean;
   createdBy: string;
+  createdByName?: string;
+  createdByLoginId?: string;
+  canEdit?: boolean;
   createdAt: string;
   updatedAt: string;
   subjectCount?: number;
@@ -29,6 +32,9 @@ export interface Subject {
   overrideDurationMinutes?: number;
   practicalMaxMarks: number;
   practicalInstructions?: string;
+  createdBy?: string;
+  createdByName?: string;
+  canEdit?: boolean;
   createdAt: string;
   updatedAt: string;
   mcqCount?: number;
@@ -50,6 +56,8 @@ export interface BankQuestion {
   attachmentName?: string;
   attachmentSize?: number;
   attachmentType?: string;
+  createdBy?: string;
+  canEdit?: boolean;
   createdAt: string;
   updatedAt: string;
 }

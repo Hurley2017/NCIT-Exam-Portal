@@ -16,9 +16,25 @@ export async function PATCH(
     await ensureEmsSchema();
     const sql = getEmsSql();
 
-    const rows = await sql`SELECT * FROM ncit_theory_attempts WHERE id = ${id}`;
+    const rows = await sql`
+      SELECT t.*, c.created_by AS course_created_by, s.created_by AS subject_created_by
+      FROM ncit_theory_attempts t
+      INNER JOIN ncit_courses c ON c.id = t.course_id
+      INNER JOIN ncit_subjects s ON s.id = t.subject_id
+      WHERE t.id = ${id}
+    `;
     if (rows.length === 0) {
       return NextResponse.json({ error: 'Theory attempt not found' }, { status: 404 });
+    }
+    if (
+      user.role !== 'admin' &&
+      String(rows[0].course_created_by || '') !== user.id &&
+      String(rows[0].subject_created_by || '') !== user.id
+    ) {
+      return NextResponse.json(
+        { error: 'Forbidden — You can only grade attempts in your own courses/subjects.' },
+        { status: 403 }
+      );
     }
     const curr = mapTheoryAttempt(rows[0]);
     if (curr.status === 'in_progress') {

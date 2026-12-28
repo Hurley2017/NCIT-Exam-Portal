@@ -15,22 +15,32 @@ export async function GET(
   const sql = getEmsSql();
 
   const rows = await sql`
-    SELECT q.attachment_pathname, q.attachment_name, q.attachment_type, s.course_id
+    SELECT q.attachment_pathname, q.attachment_name, q.attachment_type, q.created_by AS question_created_by,
+           s.course_id, s.created_by AS subject_created_by, c.created_by AS course_created_by
     FROM ncit_question_bank q
     INNER JOIN ncit_subjects s ON s.id = q.subject_id
+    INNER JOIN ncit_courses c ON c.id = s.course_id
     WHERE q.id = ${itemId}
   `;
   if (rows.length === 0 || !rows[0].attachment_pathname) {
     return NextResponse.json({ error: 'File not found' }, { status: 404 });
   }
 
-  // Verify student is enrolled in the course
+  // Verify student is enrolled in the course; teachers can access their own course/subject papers; admin accesses all
   if (user.role === 'student') {
     const enrolled = await sql`
       SELECT id FROM ncit_enrollments
       WHERE student_id = ${user.id} AND course_id = ${rows[0].course_id}
     `;
     if (enrolled.length === 0) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+  } else if (user.role === 'teacher') {
+    const owns =
+      String(rows[0].question_created_by || '') === user.id ||
+      String(rows[0].subject_created_by || '') === user.id ||
+      String(rows[0].course_created_by || '') === user.id;
+    if (!owns) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
   }

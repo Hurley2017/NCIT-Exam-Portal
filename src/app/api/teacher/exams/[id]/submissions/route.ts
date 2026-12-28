@@ -15,9 +15,17 @@ export async function GET(
   const exam = store.exams.find((e) => e.id === id && (user.role === 'admin' || e.teacherId === user.id));
   if (!exam) return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
 
+  const creator = store.users.find((u) => u.id === exam.teacherId);
   const attempts = store.attempts
     .filter((a) => a.examId === exam.id)
     .sort((a, b) => (b.submittedAt || b.startedAt).localeCompare(a.submittedAt || a.startedAt));
 
-  return NextResponse.json({ exam, attempts });
+  return NextResponse.json({
+    exam: {
+      ...exam,
+      teacherName: creator?.name || 'Unknown Teacher',
+      teacherLoginId: creator?.loginId || '',
+    },
+    attempts,
+  });
 }

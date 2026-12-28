@@ -218,7 +218,7 @@ export function ExamBuilder({ mode, initialExam }: ExamBuilderProps) {
 
       if (mode === 'create') {
         notify(`Exam created! Code: ${data.exam.code}`, 'success');
-        router.push('/teacher');
+        router.push('/teacher/legacy');
         router.refresh();
       } else {
         setSuccess('Exam saved successfully.');
@@ -237,7 +237,7 @@ export function ExamBuilder({ mode, initialExam }: ExamBuilderProps) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
           <Link
-            href="/teacher"
+            href="/teacher/legacy"
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
           >
             <ArrowLeft className="h-4 w-4" />

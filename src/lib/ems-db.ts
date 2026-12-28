@@ -184,6 +184,21 @@ export async function ensureEmsSchema(): Promise<void> {
       `;
 
       await sql`ALTER TABLE ncit_courses ADD COLUMN IF NOT EXISTS enforce_schedule BOOLEAN NOT NULL DEFAULT TRUE`;
+      await sql`ALTER TABLE ncit_subjects ADD COLUMN IF NOT EXISTS created_by TEXT`;
+      await sql`ALTER TABLE ncit_question_bank ADD COLUMN IF NOT EXISTS created_by TEXT`;
+      await sql`
+        UPDATE ncit_subjects s
+        SET created_by = c.created_by
+        FROM ncit_courses c
+        WHERE s.course_id = c.id AND s.created_by IS NULL
+      `;
+      await sql`
+        UPDATE ncit_question_bank q
+        SET created_by = COALESCE(s.created_by, c.created_by)
+        FROM ncit_subjects s
+        INNER JOIN ncit_courses c ON c.id = s.course_id
+        WHERE q.subject_id = s.id AND q.created_by IS NULL
+      `;
       // Keep the seeded DCA-2026 demo course unlocked by default for walkthrough testing (admin can toggle it on anytime)
       await sql`UPDATE ncit_courses SET enforce_schedule = FALSE WHERE id = 'crs_dca_2026'`;
       await sql`CREATE INDEX IF NOT EXISTS idx_ncit_subjects_course ON ncit_subjects (course_id)`;
@@ -315,6 +330,8 @@ export function mapCourse(r: Record<string, unknown>): Course {
     enforceSchedule: r.enforce_schedule === undefined ? true : Boolean(r.enforce_schedule),
     isActive: Boolean(r.is_active),
     createdBy: String(r.created_by),
+    createdByName: r.created_by_name ? String(r.created_by_name) : undefined,
+    createdByLoginId: r.created_by_login_id ? String(r.created_by_login_id) : undefined,
     createdAt: toIso(r.created_at),
     updatedAt: toIso(r.updated_at),
     subjectCount: r.subject_count !== undefined ? Number(r.subject_count) : undefined,
@@ -338,6 +355,8 @@ export function mapSubject(r: Record<string, unknown>): Subject {
         : undefined,
     practicalMaxMarks: Number(r.practical_max_marks ?? 0),
     practicalInstructions: r.practical_instructions ? String(r.practical_instructions) : undefined,
+    createdBy: r.created_by ? String(r.created_by) : undefined,
+    createdByName: r.created_by_name ? String(r.created_by_name) : undefined,
     createdAt: toIso(r.created_at),
     updatedAt: toIso(r.updated_at),
     mcqCount: r.mcq_count !== undefined ? Number(r.mcq_count) : undefined,
@@ -359,6 +378,7 @@ export function mapBankQuestion(r: Record<string, unknown>): BankQuestion {
     attachmentName: r.attachment_name ? String(r.attachment_name) : undefined,
     attachmentSize: r.attachment_size !== null && r.attachment_size !== undefined ? Number(r.attachment_size) : undefined,
     attachmentType: r.attachment_type ? String(r.attachment_type) : undefined,
+    createdBy: r.created_by ? String(r.created_by) : undefined,
     createdAt: toIso(r.created_at),
     updatedAt: toIso(r.updated_at),
   };

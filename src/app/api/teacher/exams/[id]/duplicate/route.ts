@@ -30,6 +30,7 @@ export async function POST(
       id: generateId('exm'),
       code,
       title: `${source.title} (Copy)`,
+      teacherId: user.id,
       isPublished: false,
       questions: source.questions.map((q) => ({
         ...q,

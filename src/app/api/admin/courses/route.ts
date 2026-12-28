@@ -12,13 +12,24 @@ export async function GET() {
   const rows = await sql`
     SELECT
       c.*,
+      u.name AS created_by_name,
+      u.login_id AS created_by_login_id,
       (SELECT COUNT(*)::int FROM ncit_subjects s WHERE s.course_id = c.id) AS subject_count,
       (SELECT COUNT(*)::int FROM ncit_enrollments e WHERE e.course_id = c.id) AS enrollment_count
     FROM ncit_courses c
+    LEFT JOIN ncit_users u ON u.id = c.created_by
     ORDER BY c.created_at DESC
   `;
 
-  return NextResponse.json({ courses: rows.map((r) => mapCourse(r)) });
+  return NextResponse.json({
+    courses: rows.map((r) => {
+      const course = mapCourse(r);
+      return {
+        ...course,
+        canEdit: user.role === 'admin' || course.createdBy === user.id,
+      };
+    }),
+  });
 }
 
 export async function POST(req: NextRequest) {

@@ -9,8 +9,11 @@ export async function PUT(
 ) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'teacher' && user.role !== 'admin') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (user.role !== 'admin') {
+    return NextResponse.json(
+      { error: 'Forbidden — Only Admin can edit student records. Teachers have view-only access.' },
+      { status: 403 }
+    );
   }
 
   const { studentId } = await context.params;
@@ -137,8 +140,11 @@ export async function DELETE(
 ) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'teacher' && user.role !== 'admin') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (user.role !== 'admin') {
+    return NextResponse.json(
+      { error: 'Forbidden — Only Admin can edit student records. Teachers have view-only access.' },
+      { status: 403 }
+    );
   }
 
   const { studentId } = await context.params;

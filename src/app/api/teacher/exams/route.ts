@@ -73,13 +73,18 @@ export async function GET() {
   }
 
   const store = await getStore();
+  const userMap = new Map(store.users.map((u) => [u.id, u]));
   const exams = store.exams
     .filter((e) => (user.role === 'admin' || e.teacherId === user.id))
     .map((e) => {
       const attempts = store.attempts.filter((a) => a.examId === e.id);
       const totals = computeExamTotals(e.questions);
+      const creator = userMap.get(e.teacherId);
       return {
         ...e,
+        teacherName: creator?.name || 'Unknown Teacher',
+        teacherLoginId: creator?.loginId || '',
+        teacherRole: creator?.role || 'teacher',
         totalMarks: totals.totalMarks,
         mcqCount: e.questions.filter((q) => q.type === 'MCQ').length,
         saqCount: e.questions.filter((q) => q.type === 'SAQ').length,
@@ -89,7 +94,7 @@ export async function GET() {
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-  return NextResponse.json({ exams });
+  return NextResponse.json({ exams, viewerRole: user.role });
 }
 
 export async function POST(req: NextRequest) {

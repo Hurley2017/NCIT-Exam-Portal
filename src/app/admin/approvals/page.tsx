@@ -185,13 +185,29 @@ export default function AdminApprovalsPage() {
             {t('approvalsSub')}
           </p>
         </div>
-        <a
-          href="/api/admin/approvals/export"
-          className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-ncit-navy shadow-sm hover:bg-slate-50"
-        >
-          <Download className="h-4 w-4 text-ncit-blue" />
-          {t('exportCsvMarksheet')}
-        </a>
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          <a
+            href={`/api/admin/approvals/export?${new URLSearchParams({
+              ...(courseFilter ? { courseId: courseFilter } : {}),
+              ...(statusFilter ? { status: statusFilter } : {}),
+            }).toString()}`}
+            className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-ncit-navy shadow-sm hover:bg-slate-50"
+          >
+            <Download className="h-4 w-4 text-slate-600" />
+            {t('exportCsvMarksheet')}
+          </a>
+          <a
+            href={`/api/admin/approvals/export?${new URLSearchParams({
+              format: 'detailed',
+              ...(courseFilter ? { courseId: courseFilter } : {}),
+              ...(statusFilter ? { status: statusFilter } : {}),
+            }).toString()}`}
+            className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-ncit-blue px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-ncit-blue-dark"
+          >
+            <Download className="h-4 w-4" />
+            Detailed Q&amp;A CSV
+          </a>
+        </div>
       </div>
 
       <AdminNav />

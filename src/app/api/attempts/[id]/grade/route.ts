@@ -24,7 +24,7 @@ export async function PATCH(
 
       const attempt = store.attempts[idx];
       const exam = store.exams.find(
-        (e) => e.id === attempt.examId && e.teacherId === user.id
+        (e) => e.id === attempt.examId && (user.role === 'admin' || e.teacherId === user.id)
       );
       if (!exam) return { status: 403, error: 'Not authorized to grade this attempt' } as const;
 

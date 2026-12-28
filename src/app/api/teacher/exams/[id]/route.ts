@@ -76,7 +76,14 @@ export async function GET(
   const exam = store.exams.find((e) => e.id === id && (user.role === 'admin' || e.teacherId === user.id));
   if (!exam) return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
 
-  return NextResponse.json({ exam });
+  const creator = store.users.find((u) => u.id === exam.teacherId);
+  return NextResponse.json({
+    exam: {
+      ...exam,
+      teacherName: creator?.name || 'Unknown Teacher',
+      teacherLoginId: creator?.loginId || '',
+    },
+  });
 }
 
 export async function PUT(

@@ -15,9 +15,24 @@ export async function POST(
   await ensureEmsSchema();
   const sql = getEmsSql();
 
-  const subCheck = await sql`SELECT id FROM ncit_subjects WHERE id = ${subjectId}`;
+  const subCheck = await sql`
+    SELECT s.id, s.created_by, c.created_by AS course_created_by
+    FROM ncit_subjects s
+    INNER JOIN ncit_courses c ON c.id = s.course_id
+    WHERE s.id = ${subjectId}
+  `;
   if (subCheck.length === 0) {
     return NextResponse.json({ error: 'Subject not found' }, { status: 404 });
+  }
+  if (
+    user.role !== 'admin' &&
+    String(subCheck[0].created_by || '') !== user.id &&
+    String(subCheck[0].course_created_by || '') !== user.id
+  ) {
+    return NextResponse.json(
+      { error: 'Forbidden — You can only add questions to your own courses/subjects.' },
+      { status: 403 }
+    );
   }
 
   try {
@@ -66,16 +81,16 @@ export async function POST(
         INSERT INTO ncit_question_bank (
           id, subject_id, type, prompt, marks, options, correct_option_id,
           attachment_pathname, attachment_name, attachment_size, attachment_type,
-          created_at, updated_at
+          created_by, created_at, updated_at
         )
         VALUES (
           ${id}, ${subjectId}, 'PRACTICAL', ${prompt}, ${marks}, NULL, NULL,
           ${attachmentPathname}, ${attachmentName}, ${attachmentSize}, ${attachmentType},
-          ${now}, ${now}
+          ${user.id}, ${now}, ${now}
         )
         RETURNING *
       `;
-      return NextResponse.json({ question: mapBankQuestion(inserted[0]) }, { status: 201 });
+      return NextResponse.json({ question: { ...mapBankQuestion(inserted[0]), canEdit: true } }, { status: 201 });
     }
 
     // JSON => MCQ question (or text-only Practical)
@@ -115,27 +130,27 @@ export async function POST(
 
       const inserted = await sql`
         INSERT INTO ncit_question_bank (
-          id, subject_id, type, prompt, marks, options, correct_option_id, created_at, updated_at
+          id, subject_id, type, prompt, marks, options, correct_option_id, created_by, created_at, updated_at
         )
         VALUES (
           ${id}, ${subjectId}, 'MCQ', ${prompt}, ${marks},
-          ${JSON.stringify(options)}::jsonb, ${correctOptionId}, ${now}, ${now}
+          ${JSON.stringify(options)}::jsonb, ${correctOptionId}, ${user.id}, ${now}, ${now}
         )
         RETURNING *
       `;
-      return NextResponse.json({ question: mapBankQuestion(inserted[0]) }, { status: 201 });
+      return NextResponse.json({ question: { ...mapBankQuestion(inserted[0]), canEdit: true } }, { status: 201 });
     }
 
     const inserted = await sql`
       INSERT INTO ncit_question_bank (
-        id, subject_id, type, prompt, marks, options, correct_option_id, created_at, updated_at
+        id, subject_id, type, prompt, marks, options, correct_option_id, created_by, created_at, updated_at
       )
       VALUES (
-        ${id}, ${subjectId}, 'PRACTICAL', ${prompt}, ${marks}, NULL, NULL, ${now}, ${now}
+        ${id}, ${subjectId}, 'PRACTICAL', ${prompt}, ${marks}, NULL, NULL, ${user.id}, ${now}, ${now}
       )
       RETURNING *
     `;
-    return NextResponse.json({ question: mapBankQuestion(inserted[0]) }, { status: 201 });
+    return NextResponse.json({ question: { ...mapBankQuestion(inserted[0]), canEdit: true } }, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Unable to save question.' }, { status: 500 });
   }

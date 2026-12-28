@@ -27,15 +27,32 @@ export async function GET(
   }
   const subject = mapSubject(subjects[0]);
 
-  const courses = await sql`SELECT * FROM ncit_courses WHERE id = ${subject.courseId}`;
+  const courses = await sql`
+    SELECT c.*, u.name AS created_by_name, u.login_id AS created_by_login_id
+    FROM ncit_courses c
+    LEFT JOIN ncit_users u ON u.id = c.created_by
+    WHERE c.id = ${subject.courseId}
+  `;
+  const course = courses[0] ? mapCourse(courses[0]) : null;
+  const ownsSubjectOrCourse =
+    user.role === 'admin' ||
+    subject.createdBy === user.id ||
+    (course ? course.createdBy === user.id : false);
+
   const questions = await sql`
     SELECT * FROM ncit_question_bank WHERE subject_id = ${subjectId} ORDER BY created_at ASC
   `;
 
   return NextResponse.json({
-    subject,
-    course: courses[0] ? mapCourse(courses[0]) : null,
-    questions: questions.map((q) => mapBankQuestion(q)),
+    subject: { ...subject, canEdit: ownsSubjectOrCourse },
+    course: course ? { ...course, canEdit: user.role === 'admin' || course.createdBy === user.id } : null,
+    questions: questions.map((q) => {
+      const bq = mapBankQuestion(q);
+      return {
+        ...bq,
+        canEdit: ownsSubjectOrCourse || bq.createdBy === user.id,
+      };
+    }),
   });
 }
 
@@ -53,11 +70,23 @@ export async function PUT(
     await ensureEmsSchema();
     const sql = getEmsSql();
 
-    const rows = await sql`SELECT * FROM ncit_subjects WHERE id = ${subjectId}`;
+    const rows = await sql`
+      SELECT s.*, c.created_by AS course_created_by
+      FROM ncit_subjects s
+      INNER JOIN ncit_courses c ON c.id = s.course_id
+      WHERE s.id = ${subjectId}
+    `;
     if (rows.length === 0) {
       return NextResponse.json({ error: 'Subject not found' }, { status: 404 });
     }
     const curr = mapSubject(rows[0]);
+    const courseOwner = String(rows[0].course_created_by || '');
+    if (user.role !== 'admin' && curr.createdBy !== user.id && courseOwner !== user.id) {
+      return NextResponse.json(
+        { error: 'Forbidden — You can only edit subjects you created.' },
+        { status: 403 }
+      );
+    }
 
     const name = body.name !== undefined ? String(body.name).trim().slice(0, 140) || curr.name : curr.name;
     const totalMarks =
@@ -129,6 +158,26 @@ export async function DELETE(
   const { subjectId } = await context.params;
   await ensureEmsSchema();
   const sql = getEmsSql();
+
+  const existing = await sql`
+    SELECT s.created_by, c.created_by AS course_created_by
+    FROM ncit_subjects s
+    INNER JOIN ncit_courses c ON c.id = s.course_id
+    WHERE s.id = ${subjectId}
+  `;
+  if (existing.length === 0) {
+    return NextResponse.json({ error: 'Subject not found' }, { status: 404 });
+  }
+  if (
+    user.role !== 'admin' &&
+    String(existing[0].created_by || '') !== user.id &&
+    String(existing[0].course_created_by || '') !== user.id
+  ) {
+    return NextResponse.json(
+      { error: 'Forbidden — You can only delete subjects you created.' },
+      { status: 403 }
+    );
+  }
 
   const qbFiles = await sql`
     SELECT attachment_pathname FROM ncit_question_bank

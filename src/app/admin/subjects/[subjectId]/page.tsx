@@ -337,8 +337,15 @@ export default function AdminSubjectQuestionBankPage({
         </button>
       </div>
 
+      {subject.canEdit === false && (
+        <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+          Read-Only Question Bank — Only the owning teacher or Admin can add, edit, or delete questions here.
+        </div>
+      )}
+
       {tab === 'MCQ' ? (
         <div className="space-y-6">
+          {subject.canEdit !== false && (
           <form
             onSubmit={handleAddMcq}
             className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4"
@@ -399,6 +406,7 @@ export default function AdminSubjectQuestionBankPage({
               </button>
             </div>
           </form>
+          )}
 
           <div className="space-y-3">
             {mcqs.map((q, idx) =>
@@ -496,24 +504,28 @@ export default function AdminSubjectQuestionBankPage({
                       <span className="rounded bg-ncit-blue/10 px-2 py-0.5 text-xs font-bold text-ncit-blue">
                         {q.marks}m
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => startEditMcq(q)}
-                        className="rounded p-1 text-slate-600 hover:bg-slate-100"
-                        title={t('edit')}
-                        aria-label={`Edit question ${idx + 1}`}
-                      >
-                        <Edit3 className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(q)}
-                        className="rounded p-1 text-red-500 hover:bg-red-50"
-                        title={t('deleteLabel')}
-                        aria-label={`Delete question ${idx + 1}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {q.canEdit !== false && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => startEditMcq(q)}
+                            className="rounded p-1 text-slate-600 hover:bg-slate-100"
+                            title={t('edit')}
+                            aria-label={`Edit question ${idx + 1}`}
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(q)}
+                            className="rounded p-1 text-red-500 hover:bg-red-50"
+                            title={t('deleteLabel')}
+                            aria-label={`Delete question ${idx + 1}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                   <div className="grid gap-1.5 sm:grid-cols-2">
@@ -541,6 +553,7 @@ export default function AdminSubjectQuestionBankPage({
         </div>
       ) : (
         <div className="space-y-6">
+          {subject.canEdit !== false && (
           <form
             onSubmit={handleAddPractical}
             className="rounded-2xl border border-amber-200 bg-white p-5 space-y-4"
@@ -597,6 +610,7 @@ export default function AdminSubjectQuestionBankPage({
               </div>
             </div>
           </form>
+          )}
 
           <div className="space-y-3">
             {practicals.map((q, idx) =>
@@ -701,35 +715,45 @@ export default function AdminSubjectQuestionBankPage({
                       <span className="rounded bg-amber-200/70 px-2 py-0.5 text-xs font-bold text-amber-900">
                         {q.marks}m
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => startEditPractical(q)}
-                        className="rounded p-1 text-slate-600 hover:bg-amber-100"
-                        title={t('edit')}
-                        aria-label={`Edit practical ${idx + 1}`}
-                      >
-                        <Edit3 className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(q)}
-                        className="rounded p-1 text-red-500 hover:bg-red-50"
-                        title={t('deleteLabel')}
-                        aria-label={`Delete practical ${idx + 1}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {q.canEdit !== false && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => startEditPractical(q)}
+                            className="rounded p-1 text-slate-600 hover:bg-amber-100"
+                            title={t('edit')}
+                            aria-label={`Edit practical ${idx + 1}`}
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(q)}
+                            className="rounded p-1 text-red-500 hover:bg-red-50"
+                            title={t('deleteLabel')}
+                            aria-label={`Delete practical ${idx + 1}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
-                  {q.attachmentPathname && (
-                    <a
-                      href={`/api/files/question/${q.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-ncit-blue hover:bg-slate-50"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      {q.attachmentName || t('downloadQuestionPaper')}
-                    </a>
-                  )}
+                  {q.attachmentPathname &&
+                    (q.canEdit !== false ? (
+                      <a
+                        href={`/api/files/question/${q.id}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-ncit-blue hover:bg-slate-50"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        {q.attachmentName || t('downloadQuestionPaper')}
+                      </a>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500">
+                        <Paperclip className="h-3.5 w-3.5" />
+                        {q.attachmentName || 'Attachment (owner/admin only)'}
+                      </span>
+                    ))}
                 </div>
               )
             )}

@@ -15,9 +15,12 @@ export async function GET(
   const sql = getEmsSql();
 
   const rows = await sql`
-    SELECT student_id, file_pathname, file_name, file_type, file_purged_at
-    FROM ncit_practical_submissions
-    WHERE id = ${submissionId}
+    SELECT p.student_id, p.file_pathname, p.file_name, p.file_type, p.file_purged_at,
+           s.created_by AS subject_created_by, c.created_by AS course_created_by
+    FROM ncit_practical_submissions p
+    INNER JOIN ncit_subjects s ON s.id = p.subject_id
+    INNER JOIN ncit_courses c ON c.id = p.course_id
+    WHERE p.id = ${submissionId}
   `;
   if (rows.length === 0) {
     return NextResponse.json({ error: 'Submission not found' }, { status: 404 });
@@ -25,6 +28,13 @@ export async function GET(
   const sub = rows[0];
 
   if (user.role === 'student' && String(sub.student_id) !== user.id) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  if (
+    user.role === 'teacher' &&
+    String(sub.subject_created_by || '') !== user.id &&
+    String(sub.course_created_by || '') !== user.id
+  ) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 

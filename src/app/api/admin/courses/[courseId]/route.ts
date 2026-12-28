@@ -18,28 +18,41 @@ export async function GET(
   const courses = await sql`
     SELECT
       c.*,
+      u.name AS created_by_name,
+      u.login_id AS created_by_login_id,
       (SELECT COUNT(*)::int FROM ncit_enrollments e WHERE e.course_id = c.id) AS enrollment_count
     FROM ncit_courses c
+    LEFT JOIN ncit_users u ON u.id = c.created_by
     WHERE c.id = ${courseId}
   `;
   if (courses.length === 0) {
     return NextResponse.json({ error: 'Course not found' }, { status: 404 });
   }
+  const course = mapCourse(courses[0]);
+  const ownsCourse = user.role === 'admin' || course.createdBy === user.id;
 
   const subjects = await sql`
     SELECT
       s.*,
+      u.name AS created_by_name,
       (SELECT COUNT(*)::int FROM ncit_question_bank q WHERE q.subject_id = s.id AND q.type = 'MCQ') AS mcq_count,
       (SELECT COUNT(*)::int FROM ncit_question_bank q WHERE q.subject_id = s.id AND q.type = 'PRACTICAL') AS practical_count,
       (SELECT COALESCE(SUM(q.marks), 0)::float FROM ncit_question_bank q WHERE q.subject_id = s.id AND q.type = 'MCQ') AS mcq_total_marks
     FROM ncit_subjects s
+    LEFT JOIN ncit_users u ON u.id = s.created_by
     WHERE s.course_id = ${courseId}
     ORDER BY s.code ASC
   `;
 
   return NextResponse.json({
-    course: mapCourse(courses[0]),
-    subjects: subjects.map((s) => mapSubject(s)),
+    course: { ...course, canEdit: ownsCourse },
+    subjects: subjects.map((s) => {
+      const sub = mapSubject(s);
+      return {
+        ...sub,
+        canEdit: ownsCourse || sub.createdBy === user.id,
+      };
+    }),
   });
 }
 
@@ -62,6 +75,12 @@ export async function PUT(
       return NextResponse.json({ error: 'Course not found' }, { status: 404 });
     }
     const curr = mapCourse(existing[0]);
+    if (user.role !== 'admin' && curr.createdBy !== user.id) {
+      return NextResponse.json(
+        { error: 'Forbidden — You can only edit courses you created.' },
+        { status: 403 }
+      );
+    }
 
     const name = body.name !== undefined ? String(body.name).trim().slice(0, 140) || curr.name : curr.name;
     const description =
@@ -115,6 +134,17 @@ export async function DELETE(
   const { courseId } = await context.params;
   await ensureEmsSchema();
   const sql = getEmsSql();
+
+  const existingCourse = await sql`SELECT created_by FROM ncit_courses WHERE id = ${courseId}`;
+  if (existingCourse.length === 0) {
+    return NextResponse.json({ error: 'Course not found' }, { status: 404 });
+  }
+  if (user.role !== 'admin' && String(existingCourse[0].created_by) !== user.id) {
+    return NextResponse.json(
+      { error: 'Forbidden — You can only delete courses you created.' },
+      { status: 403 }
+    );
+  }
 
   // Gather any Blob attachments to clean up before cascading delete
   const qbFiles = await sql`

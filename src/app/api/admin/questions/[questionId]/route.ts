@@ -21,11 +21,28 @@ export async function PUT(
     await ensureEmsSchema();
     const sql = getEmsSql();
 
-    const rows = await sql`SELECT * FROM ncit_question_bank WHERE id = ${questionId}`;
+    const rows = await sql`
+      SELECT q.*, s.created_by AS subject_created_by, c.created_by AS course_created_by
+      FROM ncit_question_bank q
+      INNER JOIN ncit_subjects s ON s.id = q.subject_id
+      INNER JOIN ncit_courses c ON c.id = s.course_id
+      WHERE q.id = ${questionId}
+    `;
     if (rows.length === 0) {
       return NextResponse.json({ error: 'Question not found' }, { status: 404 });
     }
     const curr = mapBankQuestion(rows[0]);
+    if (
+      user.role !== 'admin' &&
+      curr.createdBy !== user.id &&
+      String(rows[0].subject_created_by || '') !== user.id &&
+      String(rows[0].course_created_by || '') !== user.id
+    ) {
+      return NextResponse.json(
+        { error: 'Forbidden — You can only edit questions you own.' },
+        { status: 403 }
+      );
+    }
     const now = new Date().toISOString();
     const contentType = req.headers.get('content-type') || '';
 
@@ -141,6 +158,28 @@ export async function DELETE(
   const { questionId } = await context.params;
   await ensureEmsSchema();
   const sql = getEmsSql();
+
+  const existing = await sql`
+    SELECT q.created_by, s.created_by AS subject_created_by, c.created_by AS course_created_by
+    FROM ncit_question_bank q
+    INNER JOIN ncit_subjects s ON s.id = q.subject_id
+    INNER JOIN ncit_courses c ON c.id = s.course_id
+    WHERE q.id = ${questionId}
+  `;
+  if (existing.length === 0) {
+    return NextResponse.json({ error: 'Question not found' }, { status: 404 });
+  }
+  if (
+    user.role !== 'admin' &&
+    String(existing[0].created_by || '') !== user.id &&
+    String(existing[0].subject_created_by || '') !== user.id &&
+    String(existing[0].course_created_by || '') !== user.id
+  ) {
+    return NextResponse.json(
+      { error: 'Forbidden — You can only delete questions you own.' },
+      { status: 403 }
+    );
+  }
 
   const deleted = await sql`
     DELETE FROM ncit_question_bank WHERE id = ${questionId} RETURNING attachment_pathname

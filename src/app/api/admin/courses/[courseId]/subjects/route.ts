@@ -38,9 +38,15 @@ export async function POST(
     await ensureEmsSchema();
     const sql = getEmsSql();
 
-    const courseCheck = await sql`SELECT id FROM ncit_courses WHERE id = ${courseId}`;
+    const courseCheck = await sql`SELECT id, created_by FROM ncit_courses WHERE id = ${courseId}`;
     if (courseCheck.length === 0) {
       return NextResponse.json({ error: 'Course not found' }, { status: 404 });
+    }
+    if (user.role !== 'admin' && String(courseCheck[0].created_by) !== user.id) {
+      return NextResponse.json(
+        { error: 'Forbidden — You can only add subjects to courses you created.' },
+        { status: 403 }
+      );
     }
 
     const dup = await sql`
@@ -59,17 +65,17 @@ export async function POST(
       INSERT INTO ncit_subjects (
         id, course_id, code, name, total_marks, passing_marks,
         override_exam_date, override_start_time, override_duration_minutes,
-        practical_max_marks, practical_instructions, created_at, updated_at
+        practical_max_marks, practical_instructions, created_by, created_at, updated_at
       )
       VALUES (
         ${id}, ${courseId}, ${code}, ${name}, ${totalMarks}, ${passingMarks},
         ${overrideExamDate}, ${overrideStartTime}, ${overrideDurationMinutes},
-        ${practicalMaxMarks}, ${practicalInstructions}, ${now}, ${now}
+        ${practicalMaxMarks}, ${practicalInstructions}, ${user.id}, ${now}, ${now}
       )
       RETURNING *
     `;
 
-    return NextResponse.json({ subject: mapSubject(inserted[0]) }, { status: 201 });
+    return NextResponse.json({ subject: { ...mapSubject(inserted[0]), canEdit: true } }, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Unable to create subject.' }, { status: 500 });
   }
