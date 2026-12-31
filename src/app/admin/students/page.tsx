@@ -50,7 +50,6 @@ export default function AdminStudentsPage() {
   // Excel/CSV import (supports multiple rows per student AND comma-separated courses)
   const [showImport, setShowImport] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
-  const [defaultCourseId, setDefaultCourseId] = useState('');
   const [importing, setImporting] = useState(false);
   const [importSummary, setImportSummary] = useState<{
     created: number;
@@ -58,6 +57,7 @@ export default function AdminStudentsPage() {
     enrollmentsAdded: number;
     rowsProcessed: number;
     unknownCourses: string[];
+    unmatchedByStudent?: Array<{ registrationNumber: string; course: string }>;
     skipped: Array<{ row: number; registrationNumber: string; reason: string }>;
   } | null>(null);
 
@@ -159,7 +159,6 @@ export default function AdminStudentsPage() {
     try {
       const form = new FormData();
       form.append('file', importFile);
-      if (defaultCourseId) form.append('defaultCourseId', defaultCourseId);
       const res = await fetch('/api/admin/students/import', {
         method: 'POST',
         body: form,
@@ -302,7 +301,7 @@ export default function AdminStudentsPage() {
               <strong>Multiple courses supported both ways:</strong> either put multiple rows with the same Registration Number (one course per row) <em>or</em> list comma-separated course codes/names in one cell (e.g. <code>DCA-2026, COC</code>).
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div>
             <label className="flex items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700 cursor-pointer hover:bg-slate-100">
               <Upload className="h-4 w-4 text-ncit-blue shrink-0" />
               <span className="truncate">
@@ -315,18 +314,6 @@ export default function AdminStudentsPage() {
                 className="hidden"
               />
             </label>
-            <select
-              value={defaultCourseId}
-              onChange={(e) => setDefaultCourseId(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-            >
-              <option value="">Default course to enroll (optional)</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.code} — {c.name}
-                </option>
-              ))}
-            </select>
           </div>
           <div className="flex justify-end">
             <button
@@ -340,28 +327,44 @@ export default function AdminStudentsPage() {
           </div>
 
           {importSummary && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900 space-y-1.5">
-              <p className="font-bold">
-                Processed {importSummary.rowsProcessed} row(s): {importSummary.created} new student(s) •{' '}
-                {importSummary.updated} updated • {importSummary.enrollmentsAdded} course enrollment(s) added •{' '}
-                {importSummary.skipped.length} skipped
-              </p>
-              {importSummary.unknownCourses?.length > 0 && (
-                <p className="text-amber-800">
-                  Unrecognized course value(s):{' '}
-                  <span className="font-mono font-semibold">
-                    {importSummary.unknownCourses.join(', ')}
-                  </span>
+            <div className="space-y-2">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900 space-y-1.5">
+                <p className="font-bold">
+                  Processed {importSummary.rowsProcessed} row(s): {importSummary.created} new student(s) •{' '}
+                  {importSummary.updated} updated • {importSummary.enrollmentsAdded} course enrollment(s) added •{' '}
+                  {importSummary.skipped.length} skipped
                 </p>
-              )}
-              {importSummary.skipped.length > 0 && (
-                <ul className="list-disc pl-5 text-red-700">
-                  {importSummary.skipped.slice(0, 10).map((sk) => (
-                    <li key={`${sk.row}-${sk.registrationNumber}`}>
-                      Row {sk.row} ({sk.registrationNumber || 'empty'}): {sk.reason}
-                    </li>
-                  ))}
-                </ul>
+                {importSummary.skipped.length > 0 && (
+                  <ul className="list-disc pl-5 text-red-700">
+                    {importSummary.skipped.slice(0, 10).map((sk) => (
+                      <li key={`${sk.row}-${sk.registrationNumber}`}>
+                        Row {sk.row} ({sk.registrationNumber || 'empty'}): {sk.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {importSummary.unknownCourses?.length > 0 && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 space-y-1">
+                  <p className="font-semibold">
+                    Course not added — student(s) were still added.
+                  </p>
+                  {importSummary.unmatchedByStudent && importSummary.unmatchedByStudent.length > 0 ? (
+                    <ul className="list-disc pl-5 text-amber-800">
+                      {importSummary.unmatchedByStudent.slice(0, 15).map((u, idx) => (
+                        <li key={`${u.registrationNumber}-${u.course}-${idx}`}>
+                          <span className="font-mono font-semibold">{u.registrationNumber}</span>:{' '}
+                          <span className="font-mono">&ldquo;{u.course}&rdquo;</span> not found (course not added)
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-amber-800">
+                      Not found: <span className="font-mono font-semibold">{importSummary.unknownCourses.join(', ')}</span>
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           )}

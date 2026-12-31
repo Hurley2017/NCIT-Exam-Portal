@@ -39,7 +39,6 @@ export async function POST(req: NextRequest) {
   try {
     const form = await req.formData();
     const fileEntry = form.get('file');
-    const defaultCourseId = String(form.get('defaultCourseId') || '').trim();
 
     if (!(fileEntry instanceof File) || fileEntry.size === 0) {
       return NextResponse.json(
@@ -99,6 +98,8 @@ export async function POST(req: NextRequest) {
     >();
     const skipped: Array<{ row: number; registrationNumber: string; reason: string }> = [];
     const unknownCourseSet = new Set<string>();
+    const unmatchedByStudent: Array<{ registrationNumber: string; course: string }> = [];
+    const unmatchedKeys = new Set<string>();
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -145,16 +146,17 @@ export async function POST(req: NextRequest) {
         entry.name = rawName.slice(0, 100);
       }
 
-      if (defaultCourseId && courseById.has(defaultCourseId)) {
-        entry.courseIds.add(defaultCourseId);
-      }
-
       for (const token of splitCourseTokens(coursesRaw)) {
         const matched = resolveCourseId(token);
         if (matched) {
           entry.courseIds.add(matched);
         } else {
           unknownCourseSet.add(token);
+          const uKey = `${regNo}::${token.toLowerCase()}`;
+          if (!unmatchedKeys.has(uKey)) {
+            unmatchedKeys.add(uKey);
+            unmatchedByStudent.push({ registrationNumber: regNo, course: token });
+          }
         }
       }
     }
@@ -214,6 +216,7 @@ export async function POST(req: NextRequest) {
       updated,
       enrollmentsAdded,
       unknownCourses: Array.from(unknownCourseSet),
+      unmatchedByStudent,
       skipped,
       rowsProcessed: rows.length,
     });
