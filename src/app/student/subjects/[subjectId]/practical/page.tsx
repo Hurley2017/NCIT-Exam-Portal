@@ -39,7 +39,7 @@ export default function PracticalExamPage({
       try {
         const res = await fetch(`/api/student/subjects/${subjectId}`);
         if (res.status === 401) {
-          window.location.href = '/login?role=student';
+          window.location.replace('/');
           return;
         }
         const data = await res.json();

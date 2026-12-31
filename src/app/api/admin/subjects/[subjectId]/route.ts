@@ -89,6 +89,10 @@ export async function PUT(
     }
 
     const name = body.name !== undefined ? String(body.name).trim().slice(0, 140) || curr.name : curr.name;
+    const examMode =
+      body.examMode === 'theory' || body.examMode === 'practical' || body.examMode === 'both'
+        ? body.examMode
+        : curr.examMode ?? 'both';
     const totalMarks =
       body.totalMarks !== undefined
         ? Math.max(1, Math.min(500, Number(body.totalMarks) || curr.totalMarks))
@@ -129,6 +133,7 @@ export async function PUT(
       UPDATE ncit_subjects
       SET
         name = ${name},
+        exam_mode = ${examMode},
         total_marks = ${totalMarks},
         passing_marks = ${passingMarks},
         practical_max_marks = ${practicalMaxMarks},

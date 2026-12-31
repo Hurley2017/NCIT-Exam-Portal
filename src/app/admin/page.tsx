@@ -142,7 +142,8 @@ export default function AdminCoursesPage() {
       notify(`Deleted course "${pendingDelete.name}".`, 'info');
       setPendingDelete(null);
     } else {
-      notify('Failed to delete course.', 'error');
+      const errData = await res.json().catch(() => ({}));
+      notify(errData.error || 'Failed to delete course.', 'error');
     }
   }
 

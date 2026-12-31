@@ -19,7 +19,7 @@ import { AdminNav } from '@/components/AdminNav';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { useToast } from '@/components/ToastProvider';
 import { useLanguage } from '@/components/LanguageProvider';
-import type { Course, Subject } from '@/lib/ems-types';
+import type { Course, Subject, SubjectExamMode } from '@/lib/ems-types';
 
 export default function AdminCourseSubjectsPage({
   params,
@@ -40,6 +40,7 @@ export default function AdminCourseSubjectsPage({
 
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
+  const [examMode, setExamMode] = useState<SubjectExamMode>('both');
   const [totalMarks, setTotalMarks] = useState(20);
   const [passingMarks, setPassingMarks] = useState(8);
   const [practicalMaxMarks, setPracticalMaxMarks] = useState(25);
@@ -75,6 +76,7 @@ export default function AdminCourseSubjectsPage({
     setEditing(null);
     setCode('');
     setName('');
+    setExamMode('both');
     setTotalMarks(20);
     setPassingMarks(8);
     setPracticalMaxMarks(25);
@@ -89,6 +91,7 @@ export default function AdminCourseSubjectsPage({
     setEditing(s);
     setCode(s.code);
     setName(s.name);
+    setExamMode(s.examMode ?? 'both');
     setTotalMarks(s.totalMarks);
     setPassingMarks(s.passingMarks);
     setPracticalMaxMarks(s.practicalMaxMarks);
@@ -115,6 +118,7 @@ export default function AdminCourseSubjectsPage({
         body: JSON.stringify({
           code,
           name,
+          examMode,
           totalMarks: Number(totalMarks),
           passingMarks: Number(passingMarks),
           practicalMaxMarks: Number(practicalMaxMarks),
@@ -149,7 +153,8 @@ export default function AdminCourseSubjectsPage({
       notify(`Deleted subject "${pendingDelete.name}".`, 'info');
       setPendingDelete(null);
     } else {
-      notify('Failed to delete subject.', 'error');
+      const errData = await res.json().catch(() => ({}));
+      notify(errData.error || 'Failed to delete subject.', 'error');
     }
   }
 
@@ -256,6 +261,32 @@ export default function AdminCourseSubjectsPage({
                 placeholder="e.g. Database Fundamentals"
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Exam Type / Paper Mode *
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                { value: 'theory', label: 'Theory Only' },
+                { value: 'practical', label: 'Practical Only' },
+                { value: 'both', label: 'Both (Theory & Practical)' },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setExamMode(opt.value)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                    examMode === opt.value
+                      ? 'border-ncit-blue bg-ncit-blue/10 text-ncit-blue'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -400,6 +431,21 @@ export default function AdminCourseSubjectsPage({
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        s.examMode === 'theory'
+                          ? 'bg-sky-100 text-sky-800'
+                          : s.examMode === 'practical'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {s.examMode === 'theory'
+                        ? 'Theory Only'
+                        : s.examMode === 'practical'
+                        ? 'Practical Only'
+                        : 'Theory + Practical'}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                         hasOverride
                           ? 'bg-amber-100 text-amber-800'
                           : 'bg-blue-50 text-ncit-blue'
@@ -410,14 +456,18 @@ export default function AdminCourseSubjectsPage({
                   </div>
                   <h3 className="text-lg font-bold text-ncit-navy">{s.name}</h3>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <FileQuestion className="h-3.5 w-3.5 text-ncit-blue" />
-                      {s.mcqCount ?? 0} MCQ ({s.mcqTotalMarks ?? 0} marks)
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Paperclip className="h-3.5 w-3.5 text-amber-600" />
-                      {s.practicalCount ?? 0} Practical (max {s.practicalMaxMarks})
-                    </span>
+                    {s.examMode !== 'practical' && (
+                      <span className="inline-flex items-center gap-1">
+                        <FileQuestion className="h-3.5 w-3.5 text-ncit-blue" />
+                        {s.mcqCount ?? 0} MCQ ({s.mcqTotalMarks ?? 0} marks)
+                      </span>
+                    )}
+                    {s.examMode !== 'theory' && (
+                      <span className="inline-flex items-center gap-1">
+                        <Paperclip className="h-3.5 w-3.5 text-amber-600" />
+                        {s.practicalCount ?? 0} Practical (max {s.practicalMaxMarks})
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5" />
                       {s.overrideExamDate || course.examDate || '—'}{' '}

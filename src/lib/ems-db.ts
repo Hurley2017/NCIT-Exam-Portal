@@ -185,6 +185,7 @@ export async function ensureEmsSchema(): Promise<void> {
 
       await sql`ALTER TABLE ncit_courses ADD COLUMN IF NOT EXISTS enforce_schedule BOOLEAN NOT NULL DEFAULT TRUE`;
       await sql`ALTER TABLE ncit_subjects ADD COLUMN IF NOT EXISTS created_by TEXT`;
+      await sql`ALTER TABLE ncit_subjects ADD COLUMN IF NOT EXISTS exam_mode TEXT NOT NULL DEFAULT 'both'`;
       await sql`ALTER TABLE ncit_question_bank ADD COLUMN IF NOT EXISTS created_by TEXT`;
       await sql`
         UPDATE ncit_subjects s
@@ -345,6 +346,8 @@ export function mapSubject(r: Record<string, unknown>): Subject {
     courseId: String(r.course_id),
     code: String(r.code),
     name: String(r.name),
+    examMode:
+      r.exam_mode === 'theory' || r.exam_mode === 'practical' ? r.exam_mode : 'both',
     totalMarks: Number(r.total_marks ?? 100),
     passingMarks: Number(r.passing_marks ?? 40),
     overrideExamDate: toDateStr(r.override_exam_date),

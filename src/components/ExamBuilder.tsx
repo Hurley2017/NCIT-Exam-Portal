@@ -17,6 +17,7 @@ import {
   Check,
 } from 'lucide-react';
 import type { Exam, Question } from '@/lib/types';
+import { ConfirmModal } from '@/components/ConfirmModal';
 import { useToast } from '@/components/ToastProvider';
 
 interface ExamBuilderProps {
@@ -86,6 +87,8 @@ export function ExamBuilder({ mode, initialExam }: ExamBuilderProps) {
   );
 
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deletingPaper, setDeletingPaper] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -277,6 +280,16 @@ export function ExamBuilder({ mode, initialExam }: ExamBuilderProps) {
                 <Copy className="h-4 w-4" />
               )}
               Copy Link
+            </button>
+          )}
+          {mode === 'edit' && initialExam?.id && (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete
             </button>
           )}
           <button
@@ -605,6 +618,39 @@ export function ExamBuilder({ mode, initialExam }: ExamBuilderProps) {
           </div>
         ))}
       </section>
+
+      <ConfirmModal
+        open={confirmDeleteOpen}
+        title="Delete Question Paper?"
+        description={
+          initialExam
+            ? `Delete "${initialExam.title}" (${initialExam.code}) and all its student submissions permanently?`
+            : ''
+        }
+        confirmLabel="Delete Paper"
+        tone="danger"
+        loading={deletingPaper}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={async () => {
+          if (!initialExam) return;
+          setDeletingPaper(true);
+          try {
+            const res = await fetch(`/api/teacher/exams/${initialExam.id}`, {
+              method: 'DELETE',
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              notify(data.error || 'Could not delete exam.', 'error');
+              return;
+            }
+            notify(`Deleted "${initialExam.title}".`, 'info');
+            router.push('/teacher/legacy');
+            router.refresh();
+          } finally {
+            setDeletingPaper(false);
+          }
+        }}
+      />
     </form>
   );
 }

@@ -4,7 +4,6 @@ import { attachSessionCookie, toSafeUser, verifyPassword } from '@/lib/auth';
 import {
   checkRateLimit,
   getClientIp,
-  isValidStudentId,
   isValidTeacherLoginId,
 } from '@/lib/security';
 import type { Role } from '@/lib/types';
@@ -30,19 +29,24 @@ export async function POST(req: NextRequest) {
         ? 'student'
         : undefined;
 
+    if (roleHint === 'student') {
+      return NextResponse.json(
+        {
+          error:
+            'Students do not need a password. Please enter your Registration Number on the Student Exam Portal.',
+        },
+        { status: 403 }
+      );
+    }
+
     const rawIdentifier = String(
-      body.identifier ?? body.loginId ?? body.studentId ?? body.email ?? ''
+      body.identifier ?? body.loginId ?? body.email ?? ''
     ).trim();
     const password = String(body.password || '');
 
     if (!rawIdentifier || !password) {
       return NextResponse.json(
-        {
-          error:
-            roleHint === 'student'
-              ? 'Please enter your Student ID and password.'
-              : 'Please enter your Login ID/email and password.',
-        },
+        { error: 'Please enter your Login ID/email and password.' },
         { status: 400 }
       );
     }
@@ -54,14 +58,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (roleHint === 'student' && !isValidStudentId(rawIdentifier)) {
-      return NextResponse.json(
-        { error: 'Invalid Student ID format. Expected format like NCIT100001.' },
-        { status: 400 }
-      );
-    }
-
-    if ((roleHint === 'teacher' || roleHint === 'admin') && !isValidTeacherLoginId(rawIdentifier)) {
+    if (!isValidTeacherLoginId(rawIdentifier)) {
       return NextResponse.json(
         { error: 'Please enter a valid Login ID or email address.' },
         { status: 400 }
@@ -74,19 +71,14 @@ export async function POST(req: NextRequest) {
     const store = await getStore();
     const user = store.users.find(
       (u) =>
-        u.loginId.toUpperCase() === normalizedUpper ||
-        (u.studentId && u.studentId.toUpperCase() === normalizedUpper) ||
-        (u.email && u.email.toLowerCase() === normalizedLower)
+        u.role !== 'student' &&
+        (u.loginId.toUpperCase() === normalizedUpper ||
+          (u.email && u.email.toLowerCase() === normalizedLower))
     );
 
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return NextResponse.json(
-        {
-          error:
-            roleHint === 'student'
-              ? 'Invalid Student ID or password.'
-              : 'Invalid credentials.',
-        },
+        { error: 'Invalid credentials.' },
         { status: 401 }
       );
     }

@@ -31,6 +31,12 @@ export async function POST(
     return NextResponse.json({ error: 'Subject not found' }, { status: 404 });
   }
   const subject = mapSubject(subRows[0]);
+  if (subject.examMode === 'theory') {
+    return NextResponse.json(
+      { error: 'This subject is configured as Theory Exam only.' },
+      { status: 403 }
+    );
+  }
 
   const enrolled = await sql`
     SELECT id FROM ncit_enrollments WHERE student_id = ${user.id} AND course_id = ${subject.courseId}

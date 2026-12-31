@@ -54,10 +54,11 @@ export function isValidEmail(email: string): boolean {
 }
 
 /**
- * Validates Student ID format like NCIT100001 (prefix NCIT + 4-16 alphanumeric/hyphen chars).
+ * Validates Student Registration Number (3-32 chars: letters, digits, hyphen, underscore, or slash).
+ * Supports formats like NCIT100001, NCIT-2026-001, NCIT/2026/001, or numeric roll/reg numbers.
  */
 export function isValidStudentId(id: string): boolean {
-  return /^NCIT[A-Z0-9-]{4,16}$/.test(id.trim().toUpperCase());
+  return /^[A-Z0-9][A-Z0-9/_-]{2,31}$/.test(id.trim().toUpperCase());
 }
 
 /**

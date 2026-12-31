@@ -162,7 +162,7 @@ export default function ExamRunnerPage({
         method: 'POST',
       });
       if (res.status === 401) {
-        router.push(`/login?role=student&next=/exam/${encodeURIComponent(code)}`);
+        window.location.replace('/');
         return;
       }
       const data = await res.json();

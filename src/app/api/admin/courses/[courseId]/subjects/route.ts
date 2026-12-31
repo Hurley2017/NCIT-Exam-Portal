@@ -15,6 +15,10 @@ export async function POST(
     const body = await req.json();
     const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
     const name = String(body.name || '').trim().slice(0, 140);
+    const examMode =
+      body.examMode === 'theory' || body.examMode === 'practical'
+        ? body.examMode
+        : 'both';
     const totalMarks = Math.max(1, Math.min(500, Number(body.totalMarks) || 100));
     const passingMarks = Math.max(0, Math.min(totalMarks, Number(body.passingMarks) || Math.ceil(totalMarks * 0.4)));
     const practicalMaxMarks = Math.max(0, Math.min(200, Number(body.practicalMaxMarks) || 25));
@@ -63,12 +67,12 @@ export async function POST(
     const now = new Date().toISOString();
     const inserted = await sql`
       INSERT INTO ncit_subjects (
-        id, course_id, code, name, total_marks, passing_marks,
+        id, course_id, code, name, exam_mode, total_marks, passing_marks,
         override_exam_date, override_start_time, override_duration_minutes,
         practical_max_marks, practical_instructions, created_by, created_at, updated_at
       )
       VALUES (
-        ${id}, ${courseId}, ${code}, ${name}, ${totalMarks}, ${passingMarks},
+        ${id}, ${courseId}, ${code}, ${name}, ${examMode}, ${totalMarks}, ${passingMarks},
         ${overrideExamDate}, ${overrideStartTime}, ${overrideDurationMinutes},
         ${practicalMaxMarks}, ${practicalInstructions}, ${user.id}, ${now}, ${now}
       )

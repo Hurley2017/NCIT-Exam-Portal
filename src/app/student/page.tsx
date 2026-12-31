@@ -40,16 +40,11 @@ export default function StudentPortalPage() {
           fetch('/api/student/courses'),
         ]);
         if (profRes.status === 401) {
-          window.location.href = '/login?role=student';
-          return;
-        }
-        const profData = await profRes.json();
-        if (profData.user?.role === 'student' && profData.user?.mustChangePassword) {
-          window.location.href = '/profile?force=1';
+          window.location.replace('/');
           return;
         }
         if (courseRes.status === 403) {
-          window.location.href = '/admin';
+          window.location.replace('/admin');
           return;
         }
         const data = await courseRes.json();
@@ -85,7 +80,7 @@ export default function StudentPortalPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
             <UserIcon className="h-4 w-4 text-ncit-blue" />
-            {t('profileAndPassword')}
+            My Profile
           </Link>
         </div>
       </div>
@@ -172,18 +167,22 @@ export default function StudentPortalPage() {
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" /> {s.schedule.durationMinutes} min
                         </span>
-                        <span className="inline-flex items-center gap-1">
-                          <FileQuestion className="h-3 w-3 text-ncit-blue" />
-                          {s.mcqCount ?? 0} MCQ
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Paperclip className="h-3 w-3 text-amber-600" />
-                          Practical ({s.practicalMaxMarks}m)
-                        </span>
+                        {s.examMode !== 'practical' && (
+                          <span className="inline-flex items-center gap-1">
+                            <FileQuestion className="h-3 w-3 text-ncit-blue" />
+                            {s.mcqCount ?? 0} MCQ
+                          </span>
+                        )}
+                        {s.examMode !== 'theory' && (
+                          <span className="inline-flex items-center gap-1">
+                            <Paperclip className="h-3 w-3 text-amber-600" />
+                            Practical ({s.practicalMaxMarks}m)
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold">
-                        {s.theoryAttempt && (
+                        {s.examMode !== 'practical' && s.theoryAttempt && (
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
                               s.theoryAttempt.status === 'approved'
@@ -200,7 +199,7 @@ export default function StudentPortalPage() {
                               : 'In Progress'}
                           </span>
                         )}
-                        {s.practicalSubmission && (
+                        {s.examMode !== 'theory' && s.practicalSubmission && (
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
                               s.practicalSubmission.status === 'approved'

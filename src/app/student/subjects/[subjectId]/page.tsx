@@ -36,7 +36,7 @@ export default function ExamModeSelectionPage({
       try {
         const res = await fetch(`/api/student/subjects/${subjectId}`);
         if (res.status === 401) {
-          window.location.href = '/login?role=student';
+          window.location.replace('/');
           return;
         }
         const data = await res.json();
@@ -80,7 +80,9 @@ export default function ExamModeSelectionPage({
     course.enforceSchedule !== false && schedule.windowStatus === 'upcoming' && !theoryAttempt;
   const isLockedEnded =
     course.enforceSchedule !== false && schedule.windowStatus === 'ended' && !theoryAttempt;
-  const isTheoryLocked = isLockedUpcoming || isLockedEnded;
+  const showTheory = subject.examMode !== 'practical';
+  const showPractical = subject.examMode !== 'theory';
+  const isTheoryLocked = showTheory && (isLockedUpcoming || isLockedEnded);
 
   return (
     <div className="mx-auto max-w-4xl px-3 sm:px-6 py-6 sm:py-10 space-y-6">
@@ -127,8 +129,9 @@ export default function ExamModeSelectionPage({
         </div>
       )}
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className={`grid gap-5 ${showTheory && showPractical ? 'sm:grid-cols-2' : 'max-w-xl'}`}>
         {/* Theory Exam Card */}
+        {showTheory && (
         <div className="flex flex-col justify-between rounded-2xl border-2 border-ncit-blue/25 bg-white p-6 shadow-sm hover:border-ncit-blue transition-colors">
           <div className="space-y-3">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ncit-blue/10 text-ncit-blue">
@@ -185,8 +188,10 @@ export default function ExamModeSelectionPage({
             )}
           </div>
         </div>
+        )}
 
         {/* Practical Exam Card */}
+        {showPractical && (
         <div className="flex flex-col justify-between rounded-2xl border-2 border-amber-200 bg-white p-6 shadow-sm hover:border-amber-400 transition-colors">
           <div className="space-y-3">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
@@ -228,6 +233,7 @@ export default function ExamModeSelectionPage({
             </Link>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

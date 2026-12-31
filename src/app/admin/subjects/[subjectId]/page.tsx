@@ -17,6 +17,7 @@ import {
   Save,
 } from 'lucide-react';
 import { AdminNav } from '@/components/AdminNav';
+import { ConfirmModal } from '@/components/ConfirmModal';
 import { useToast } from '@/components/ToastProvider';
 import { useLanguage } from '@/components/LanguageProvider';
 import type { BankQuestion, Course, Subject } from '@/lib/ems-types';
@@ -66,6 +67,7 @@ export default function AdminSubjectQuestionBankPage({
   const [editPracMarks, setEditPracMarks] = useState(25);
   const [editPracFile, setEditPracFile] = useState<File | null>(null);
   const [editRemoveAttachment, setEditRemoveAttachment] = useState(false);
+  const [pendingDeleteQ, setPendingDeleteQ] = useState<BankQuestion | null>(null);
 
   async function loadData() {
     setLoading(true);
@@ -80,6 +82,8 @@ export default function AdminSubjectQuestionBankPage({
         setSubject(data.subject);
         setCourse(data.course);
         setQuestions(data.questions || []);
+        if (data.subject?.examMode === 'practical') setTab('PRACTICAL');
+        else if (data.subject?.examMode === 'theory') setTab('MCQ');
       }
     } finally {
       setLoading(false);
@@ -259,13 +263,16 @@ export default function AdminSubjectQuestionBankPage({
     }
   }
 
-  async function handleDelete(q: BankQuestion) {
-    const res = await fetch(`/api/admin/questions/${q.id}`, { method: 'DELETE' });
+  async function confirmDeleteQuestion() {
+    if (!pendingDeleteQ) return;
+    const res = await fetch(`/api/admin/questions/${pendingDeleteQ.id}`, { method: 'DELETE' });
     if (res.ok) {
-      setQuestions((prev) => prev.filter((item) => item.id !== q.id));
+      setQuestions((prev) => prev.filter((item) => item.id !== pendingDeleteQ.id));
       notify('Question deleted.', 'info');
+      setPendingDeleteQ(null);
     } else {
-      notify('Could not delete question.', 'error');
+      const errData = await res.json().catch(() => ({}));
+      notify(errData.error || 'Could not delete question.', 'error');
     }
   }
 
@@ -313,29 +320,43 @@ export default function AdminSubjectQuestionBankPage({
 
       <AdminNav />
 
-      {/* Tabs */}
-      <div className="mb-6 grid grid-cols-2 gap-2 max-w-md rounded-xl bg-slate-200/70 p-1">
-        <button
-          type="button"
-          onClick={() => setTab('MCQ')}
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs sm:text-sm font-semibold ${
-            tab === 'MCQ' ? 'bg-white text-ncit-blue shadow-sm' : 'text-slate-600'
-          }`}
-        >
-          <FileQuestion className="h-4 w-4" />
-          {t('theoryMcqs')} ({mcqs.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('PRACTICAL')}
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs sm:text-sm font-semibold ${
-            tab === 'PRACTICAL' ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600'
-          }`}
-        >
-          <Paperclip className="h-4 w-4" />
-          {t('practical')} ({practicals.length})
-        </button>
-      </div>
+      {/* Tabs (respect subject examMode) */}
+      {(subject.examMode === 'both' || !subject.examMode) ? (
+        <div className="mb-6 grid grid-cols-2 gap-2 max-w-md rounded-xl bg-slate-200/70 p-1">
+          <button
+            type="button"
+            onClick={() => setTab('MCQ')}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs sm:text-sm font-semibold ${
+              tab === 'MCQ' ? 'bg-white text-ncit-blue shadow-sm' : 'text-slate-600'
+            }`}
+          >
+            <FileQuestion className="h-4 w-4" />
+            {t('theoryMcqs')} ({mcqs.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('PRACTICAL')}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs sm:text-sm font-semibold ${
+              tab === 'PRACTICAL' ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600'
+            }`}
+          >
+            <Paperclip className="h-4 w-4" />
+            {t('practical')} ({practicals.length})
+          </button>
+        </div>
+      ) : (
+        <div className="mb-5">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+              subject.examMode === 'theory'
+                ? 'bg-sky-100 text-sky-800'
+                : 'bg-amber-100 text-amber-800'
+            }`}
+          >
+            {subject.examMode === 'theory' ? 'Theory Only Paper' : 'Practical Only Paper'}
+          </span>
+        </div>
+      )}
 
       {subject.canEdit === false && (
         <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
@@ -517,7 +538,7 @@ export default function AdminSubjectQuestionBankPage({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDelete(q)}
+                            onClick={() => setPendingDeleteQ(q)}
                             className="rounded p-1 text-red-500 hover:bg-red-50"
                             title={t('deleteLabel')}
                             aria-label={`Delete question ${idx + 1}`}
@@ -728,7 +749,7 @@ export default function AdminSubjectQuestionBankPage({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDelete(q)}
+                            onClick={() => setPendingDeleteQ(q)}
                             className="rounded p-1 text-red-500 hover:bg-red-50"
                             title={t('deleteLabel')}
                             aria-label={`Delete practical ${idx + 1}`}
@@ -760,6 +781,16 @@ export default function AdminSubjectQuestionBankPage({
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(pendingDeleteQ)}
+        title="Delete Question?"
+        description="Are you sure you want to delete this question from the question bank? This action cannot be undone."
+        confirmLabel="Delete Question"
+        tone="danger"
+        onCancel={() => setPendingDeleteQ(null)}
+        onConfirm={confirmDeleteQuestion}
+      />
     </div>
   );
 }

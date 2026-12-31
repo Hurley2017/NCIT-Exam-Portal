@@ -121,6 +121,7 @@ export function clearSessionCookie(
     path: '/',
     secure: isSecure,
     maxAge: 0,
+    expires: new Date(0),
   });
 }
 

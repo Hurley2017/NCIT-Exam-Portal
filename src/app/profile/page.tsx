@@ -40,7 +40,7 @@ function ProfileContent() {
       try {
         const res = await fetch('/api/profile');
         if (res.status === 401) {
-          window.location.href = '/login';
+          window.location.replace('/');
           return;
         }
         const data = await res.json();
@@ -107,12 +107,13 @@ function ProfileContent() {
   }
 
   if (!user) return null;
-  const mustChange = Boolean(user.mustChangePassword || forced);
+  const mustChange = user.role !== 'student' && Boolean(user.mustChangePassword || forced);
+  const isStudent = user.role === 'student';
 
   return (
     <div className="mx-auto max-w-4xl px-3 sm:px-6 py-6 sm:py-8 space-y-6">
       <div className="flex items-center gap-3">
-        {!user.mustChangePassword && (
+        {!mustChange && (
           <Link
             href={
               user.role === 'teacher' || user.role === 'admin'
@@ -125,9 +126,13 @@ function ProfileContent() {
           </Link>
         )}
         <div>
-          <h1 className="text-2xl font-bold text-ncit-navy">{t('profileTitle')}</h1>
+          <h1 className="text-2xl font-bold text-ncit-navy">
+            {isStudent ? 'Student Profile' : t('profileTitle')}
+          </h1>
           <p className="text-xs text-slate-500">
-            {t('profileSub')}
+            {isStudent
+              ? 'Your Registration Number, Full Name, and enrolled courses.'
+              : t('profileSub')}
           </p>
         </div>
       </div>
@@ -144,9 +149,9 @@ function ProfileContent() {
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-12">
+      <div className={`grid gap-6 ${isStudent ? 'max-w-xl' : 'md:grid-cols-12'}`}>
         {/* Profile Card */}
-        <div className="md:col-span-6 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className={`${isStudent ? '' : 'md:col-span-6'} rounded-2xl border border-slate-200 bg-white p-6 space-y-4`}>
           <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ncit-blue/10 text-ncit-blue">
               <UserIcon className="h-6 w-6" />
@@ -160,39 +165,52 @@ function ProfileContent() {
           </div>
 
           <dl className="space-y-2.5 text-sm">
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">{t('roleLabel')}</dt>
-              <dd className="font-semibold capitalize text-slate-900">
-                {user.role === 'admin'
-                  ? 'Admin (Owner)'
-                  : user.role === 'teacher'
-                  ? 'Teacher / Faculty'
-                  : 'Student'}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Enrollment / Login ID</dt>
-              <dd className="font-mono font-bold text-ncit-navy">
-                {user.studentId || user.loginId}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Mobile Number</dt>
-              <dd className="font-medium text-slate-900">{user.mobile || '—'}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Department</dt>
-              <dd className="font-medium text-slate-900">{user.department || '—'}</dd>
-            </div>
-            {user.franchiseName && (
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Center / Franchise</dt>
-                <dd className="font-medium text-slate-900">{user.franchiseName}</dd>
-              </div>
+            {isStudent ? (
+              <>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-500">Registration Number</dt>
+                  <dd className="font-mono font-bold text-ncit-navy">
+                    {user.studentId || user.loginId}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-500">Full Name</dt>
+                  <dd className="font-semibold text-slate-900">{user.name}</dd>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-500">{t('roleLabel')}</dt>
+                  <dd className="font-semibold capitalize text-slate-900">
+                    {user.role === 'admin' ? 'Admin (Owner)' : 'Teacher / Faculty'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-500">Login ID</dt>
+                  <dd className="font-mono font-bold text-ncit-navy">
+                    {user.loginId}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-500">Mobile Number</dt>
+                  <dd className="font-medium text-slate-900">{user.mobile || '—'}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-slate-500">Department</dt>
+                  <dd className="font-medium text-slate-900">{user.department || '—'}</dd>
+                </div>
+                {user.franchiseName && (
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">Center / Franchise</dt>
+                    <dd className="font-medium text-slate-900">{user.franchiseName}</dd>
+                  </div>
+                )}
+              </>
             )}
           </dl>
 
-          {user.role === 'student' && (
+          {isStudent && (
             <div className="border-t border-slate-100 pt-4 space-y-2">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                 <BookOpen className="h-3.5 w-3.5 text-ncit-blue" /> {t('enrolledCourses')}
@@ -215,7 +233,8 @@ function ProfileContent() {
           )}
         </div>
 
-        {/* Password Update Card */}
+        {/* Password Update Card (Teachers & Admin only) */}
+        {!isStudent && (
         <form
           onSubmit={handlePasswordChange}
           className="md:col-span-6 rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
@@ -291,6 +310,7 @@ function ProfileContent() {
             {t('updatePasswordBtn')}
           </button>
         </form>
+        )}
       </div>
     </div>
   );

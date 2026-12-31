@@ -20,11 +20,14 @@ export interface Course {
   enrollmentCount?: number;
 }
 
+export type SubjectExamMode = 'theory' | 'practical' | 'both';
+
 export interface Subject {
   id: string;
   courseId: string;
   code: string;
   name: string;
+  examMode?: SubjectExamMode;
   totalMarks: number;
   passingMarks: number;
   overrideExamDate?: string; // YYYY-MM-DD

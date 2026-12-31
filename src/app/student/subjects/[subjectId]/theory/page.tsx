@@ -67,7 +67,7 @@ export default function TheoryExamPage({
           method: 'POST',
         });
         if (res.status === 401) {
-          window.location.href = '/login?role=student';
+          window.location.replace('/');
           return;
         }
         const data = await res.json();

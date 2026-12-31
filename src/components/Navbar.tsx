@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
-import { LogOut, GraduationCap, BookOpen, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { LogOut, GraduationCap, BookOpen, LayoutDashboard, ShieldCheck, Loader2 } from 'lucide-react';
 import type { SafeUser } from '@/lib/types';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -14,7 +14,6 @@ interface NavbarProps {
 }
 
 export function Navbar({ user }: NavbarProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const { t } = useLanguage();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -24,19 +23,31 @@ export function Navbar({ user }: NavbarProps) {
     return null;
   }
 
-  async function handleLogout() {
-    setLoggingOut(true);
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      router.push('/login');
-      router.refresh();
-    } finally {
-      setLoggingOut(false);
-    }
-  }
-
   const isStaff = user ? user.role === 'teacher' || user.role === 'admin' : false;
   const homeHref = user ? (isStaff ? '/admin' : '/student') : '/';
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch {
+      // Proceed with hard navigation even if the network request timed out
+    }
+    // Full page replace clears all Next.js router/client caches immediately
+    window.location.replace(isStaff ? '/login' : '/');
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -105,23 +116,36 @@ export function Navbar({ user }: NavbarProps) {
               </Link>
 
               <button
+                type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-50 whitespace-nowrap"
                 title={t('logout')}
                 aria-label={t('logout')}
               >
-                <LogOut className="h-4 w-4 shrink-0" />
-                <span className="hidden md:inline">{t('logout')}</span>
+                {loggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                ) : (
+                  <LogOut className="h-4 w-4 shrink-0" />
+                )}
+                <span className="hidden md:inline">
+                  {loggingOut ? 'Logging out...' : t('logout')}
+                </span>
               </button>
             </>
           ) : (
             <>
               <Link
-                href="/login"
-                className="rounded-lg bg-ncit-blue px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-ncit-blue-dark transition-colors whitespace-nowrap"
+                href="/"
+                className="hidden sm:inline-flex rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap"
               >
-                {t('signIn')}
+                Student Portal
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-lg bg-ncit-navy px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors whitespace-nowrap"
+              >
+                Staff Sign In
               </Link>
             </>
           )}

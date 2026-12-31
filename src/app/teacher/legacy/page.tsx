@@ -12,8 +12,11 @@ import {
   UserCheck,
   Search,
   Clock,
+  Trash2,
 } from 'lucide-react';
 import { AdminNav } from '@/components/AdminNav';
+import { ConfirmModal } from '@/components/ConfirmModal';
+import { useToast } from '@/components/ToastProvider';
 
 interface LegacyExam {
   id: string;
@@ -33,16 +36,19 @@ interface LegacyExam {
 }
 
 export default function LegacyQuickExamsPage() {
+  const { notify } = useToast();
   const [exams, setExams] = useState<LegacyExam[]>([]);
   const [viewerRole, setViewerRole] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [pendingDelete, setPendingDelete] = useState<LegacyExam | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    fetch('/api/teacher/exams')
+    fetch('/api/teacher/exams', { cache: 'no-store' })
       .then((r) => {
         if (r.status === 401 || r.status === 403) {
-          window.location.href = '/login?role=teacher';
+          window.location.replace('/login?role=teacher');
           return null;
         }
         return r.ok ? r.json() : { exams: [] };
@@ -54,6 +60,26 @@ export default function LegacyQuickExamsPage() {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/teacher/exams/${pendingDelete.id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        notify(data.error || 'Could not delete question paper.', 'error');
+        return;
+      }
+      setExams((prev) => prev.filter((item) => item.id !== pendingDelete.id));
+      notify(`Deleted "${pendingDelete.title}".`, 'info');
+      setPendingDelete(null);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -78,7 +104,7 @@ export default function LegacyQuickExamsPage() {
           <p className="text-sm text-slate-600">
             {viewerRole === 'admin'
               ? 'Full admin view — showing all standalone exams created by every teacher, with creator attribution.'
-              : 'Your standalone join-code exams. You can edit, grade, and export detailed question-by-question inputs for exams you created.'}
+              : 'Your standalone join-code exams. You can edit, delete, grade, and export detailed question-by-question inputs for exams you created.'}
           </p>
         </div>
         <Link
@@ -199,11 +225,35 @@ export default function LegacyQuickExamsPage() {
                 >
                   <ExternalLink className="h-3.5 w-3.5" /> Open
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => setPendingDelete(e)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                  title="Delete question paper"
+                  aria-label={`Delete ${e.title}`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </button>
               </div>
             </div>
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(pendingDelete)}
+        title="Delete Question Paper?"
+        description={
+          pendingDelete
+            ? `Are you sure you want to delete "${pendingDelete.title}" (${pendingDelete.code})? All student submissions for this exam will also be permanently removed.`
+            : ''
+        }
+        confirmLabel="Delete Paper"
+        tone="danger"
+        loading={deleting}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
