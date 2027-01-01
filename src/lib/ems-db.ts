@@ -187,6 +187,16 @@ export async function ensureEmsSchema(): Promise<void> {
       await sql`ALTER TABLE ncit_subjects ADD COLUMN IF NOT EXISTS created_by TEXT`;
       await sql`ALTER TABLE ncit_subjects ADD COLUMN IF NOT EXISTS exam_mode TEXT NOT NULL DEFAULT 'both'`;
       await sql`ALTER TABLE ncit_question_bank ADD COLUMN IF NOT EXISTS created_by TEXT`;
+      // Auto-finalize any legacy pending MCQ-only Theory attempts (no manual approval required)
+      await sql`
+        UPDATE ncit_theory_attempts
+        SET
+          status = 'approved',
+          approved_marks = COALESCE(approved_marks, obtained_marks),
+          approved_by = COALESCE(approved_by, 'AUTO_GRADED'),
+          approved_at = COALESCE(approved_at, submitted_at, NOW())
+        WHERE status = 'submitted'
+      `;
       await sql`
         UPDATE ncit_subjects s
         SET created_by = c.created_by

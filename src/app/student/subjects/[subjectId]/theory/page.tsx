@@ -228,29 +228,14 @@ export default function TheoryExamPage({
 
   // INSTANT THEORY RESULT SCREEN
   if (phase === 'result') {
-    const approved = attempt.status === 'approved';
-    const finalMarks = approved
-      ? attempt.approvedMarks ?? attempt.obtainedMarks
-      : attempt.obtainedMarks;
+    const finalMarks = attempt.approvedMarks ?? attempt.obtainedMarks;
     return (
       <div className="mx-auto max-w-3xl px-3 sm:px-6 py-8 space-y-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6 text-center">
           <BrandLogo variant="horizontal" emblemClassName="h-9 w-9" wordmarkClassName="h-4 w-auto" className="mx-auto" />
           <div>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                approved
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-amber-100 text-amber-800'
-              }`}
-            >
-              {approved ? (
-                <>
-                  <CheckCircle2 className="h-4 w-4" /> Approved &amp; Finalized
-                </>
-              ) : (
-                'Submitted — Instant Provisional Result (Pending Admin Approval)'
-              )}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+              <CheckCircle2 className="h-4 w-4" /> Auto-Graded • Final Result
             </span>
             <h1 className="mt-3 text-2xl font-bold text-ncit-navy">
               {subject.name} — Theory Exam

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Users, ClipboardCheck, Zap, UserCog } from 'lucide-react';
+import { BookOpen, Users, ClipboardCheck, Zap, UserCog, Activity } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageProvider';
 import type { Role } from '@/lib/types';
 
@@ -28,6 +28,12 @@ export function AdminNav() {
   }, []);
 
   const tabs = [
+    {
+      href: '/admin/exams',
+      label: 'Live Exams',
+      icon: Activity,
+      match: (p: string) => p.startsWith('/admin/exams'),
+    },
     {
       href: '/admin',
       label: t('navCoursesBanks'),

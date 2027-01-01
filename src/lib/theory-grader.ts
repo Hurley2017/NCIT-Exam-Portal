@@ -52,7 +52,10 @@ export async function finalizeTheoryAttempt(
     }
   }
 
+  const finalMarks = Math.round(obtainedMarks * 100) / 100;
+  const finalTotal = Math.round(totalMarks * 100) / 100;
   const now = new Date().toISOString();
+  // MCQ-only Theory exams are auto-graded and finalized immediately (no manual approval required).
   const updated = await sql`
     UPDATE ncit_theory_attempts
     SET
@@ -63,9 +66,12 @@ export async function finalizeTheoryAttempt(
       correct_count = ${correctCount},
       wrong_count = ${wrongCount},
       unanswered_count = ${unansweredCount},
-      obtained_marks = ${Math.round(obtainedMarks * 100) / 100},
-      total_marks = ${Math.round(totalMarks * 100) / 100},
-      status = 'submitted'
+      obtained_marks = ${finalMarks},
+      total_marks = ${finalTotal},
+      status = 'approved',
+      approved_marks = ${finalMarks},
+      approved_by = 'AUTO_GRADED',
+      approved_at = ${now}
     WHERE id = ${attemptId}
     RETURNING *
   `;

@@ -93,8 +93,7 @@ export default function StudentFinalResultsPage() {
               </div>
             ) : (
               theory.map((t) => {
-                const approved = t.status === 'approved';
-                const marks = approved ? t.approvedMarks ?? t.obtainedMarks : t.obtainedMarks;
+                const marks = t.approvedMarks ?? t.obtainedMarks;
                 const pct = t.totalMarks > 0 ? Math.round((marks / t.totalMarks) * 100) : 0;
                 const grade = computeLetterGrade(pct);
                 return (
@@ -107,22 +106,8 @@ export default function StudentFinalResultsPage() {
                         <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-700">
                           {t.courseCode} • {t.subjectCode}
                         </span>
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                            approved
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {approved ? (
-                            <>
-                              <CheckCircle2 className="h-3 w-3" /> Finalized ({grade.grade})
-                            </>
-                          ) : (
-                            <>
-                              <Clock className="h-3 w-3" /> Provisional (Pending Approval)
-                            </>
-                          )}
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                          <CheckCircle2 className="h-3 w-3" /> Final Result ({grade.grade})
                         </span>
                       </div>
                       <h3 className="text-base font-bold text-ncit-navy">{t.subjectName}</h3>
